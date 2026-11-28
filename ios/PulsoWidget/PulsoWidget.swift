@@ -18,6 +18,14 @@ struct MonthSpendEntry: TimelineEntry {
     let budget: BudgetProgress?
     let top: [TopCategory]
     let hasMonthData: Bool
+    /// The store could not be opened: no amounts are shown.
+    var isUnavailable = false
+
+    static func unavailable(date: Date) -> MonthSpendEntry {
+        MonthSpendEntry(
+            date: date, spent: .zero(), comparison: nil, budget: nil, top: [], hasMonthData: false, isUnavailable: true
+        )
+    }
 
     static func sample(date: Date = .now) -> MonthSpendEntry {
         MonthSpendEntry(
@@ -52,12 +60,14 @@ struct MonthSpendProvider: TimelineProvider {
         let entry = Self.load(now: now)
         // Refresh at the next local midnight; the app also reloads after every save.
         let nextMidnight = CalendarDay(containing: now).adding(days: 1).start()
-        completion(Timeline(entries: [entry], policy: .after(nextMidnight)))
+        let refresh = entry.isUnavailable ? min(now.addingTimeInterval(15 * 60), nextMidnight) : nextMidnight
+        completion(Timeline(entries: [entry], policy: .after(refresh)))
     }
 
     static func load(now: Date) -> MonthSpendEntry {
         // A fresh container per load: the app may have replaced the store files ("Borrar todos los datos").
-        let context = ModelContext(SharedStore.makeContainer())
+        guard let container = try? SharedStore.makeContainer() else { return .unavailable(date: now) }
+        let context = ModelContext(container)
         let month = Month(containing: now)
         let since = month.previous.range().lowerBound
         let transactions = (try? context.fetch(FetchDescriptor<TransactionRecord>(
@@ -96,7 +106,9 @@ struct MonthSpendWidgetView: View {
 
     var body: some View {
         Group {
-            if family == .systemMedium {
+            if entry.isUnavailable {
+                unavailable
+            } else if family == .systemMedium {
                 HStack(alignment: .top, spacing: Theme.Space.l) {
                     summary(maxCharacters: 12)
                     categories
@@ -107,6 +119,20 @@ struct MonthSpendWidgetView: View {
         }
         .containerBackground(.fill.tertiary, for: .widget)
         .widgetURL(URL(string: "pulso://inicio"))
+    }
+
+    private var unavailable: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            Image(systemName: "waveform.path.ecg")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            Text("Abre Pulso para ver tus datos")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     private func summary(maxCharacters: Int) -> some View {

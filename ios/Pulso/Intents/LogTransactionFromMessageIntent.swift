@@ -32,7 +32,7 @@ struct LogTransactionFromMessageIntent: AppIntent {
         // Only a bounded prefix of the text is ever looked at; nothing of it is stored (Phase 1).
         _ = MessageIntake.boundedText(text)
 
-        let context = SharedStore.container.mainContext
+        let context = try SharedStore.container().mainContext
         let now = Date.now
         let senderName = MessageIntake.normalizedSender(sender)
 

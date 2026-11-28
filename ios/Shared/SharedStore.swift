@@ -17,15 +17,24 @@ enum SharedStore {
     /// True when the store lives in the App Group container (false means a private fallback).
     static let usesAppGroup: Bool = groupContainerURL != nil
 
-    /// The app process's container (app UI and App Intents). Replaced by `eraseAllData()`.
+    @MainActor private static var openContainer: ModelContainer?
+
+    /// The app process's container (app UI and App Intents), opened on first use and replaced by
+    /// `eraseAllData()`. Throws if the store can't be opened; nothing is ever deleted because of that.
     /// The widget opens its own container with `makeContainer()`.
-    @MainActor static private(set) var container: ModelContainer = makeContainer()
+    @MainActor
+    static func container() throws -> ModelContainer {
+        if let openContainer { return openContainer }
+        let container = try makeContainer()
+        openContainer = container
+        return container
+    }
 
     /// Store file name ("Pulso.store"). The Phase 1a spike used SwiftData's "default.store";
     /// a new name avoids migrating spike data (see `removeSpikeStore`).
     private static let storeName = "Pulso"
 
-    static func makeContainer() -> ModelContainer {
+    static func makeContainer() throws -> ModelContainer {
         let schema = Schema([
             TransactionRecord.self,
             CategoryRecord.self,
@@ -44,12 +53,7 @@ enum SharedStore {
         } else {
             configuration = ModelConfiguration(storeName, schema: schema, groupContainer: .none, cloudKitDatabase: .none)
         }
-        do {
-            return try ModelContainer(for: schema, configurations: configuration)
-        } catch {
-            // Never include store contents in the message.
-            fatalError("Could not open the shared store.")
-        }
+        return try ModelContainer(for: schema, configurations: configuration)
     }
 
     /// Directories where a store may live: the App Group container and the private fallback.
@@ -87,7 +91,7 @@ enum SharedStore {
     /// returned container.
     @MainActor
     static func eraseAllData() throws -> ModelContainer {
-        let old = container
+        let old = try container()
         let context = old.mainContext
         try context.delete(model: TransactionRecord.self)
         try context.delete(model: BudgetRecord.self)
@@ -98,8 +102,8 @@ enum SharedStore {
 
         removeStoreFiles(named: storeName + ".store", extraURLs: old.configurations.map(\.url))
 
-        let fresh = makeContainer()
-        container = fresh
+        openContainer = nil
+        let fresh = try container()
         try StoreSeeder.seedDefaultCategories(in: fresh.mainContext)
         return fresh
     }

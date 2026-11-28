@@ -10,7 +10,9 @@ struct PulsoApp: App {
     init() {
         SharedStore.removeSpikeStore()
         // Idempotent; a failure here only means defaults appear on the next launch.
-        try? StoreSeeder.seedDefaultCategories(in: SharedStore.container.mainContext)
+        if let container = try? SharedStore.container() {
+            try? StoreSeeder.seedDefaultCategories(in: container.mainContext)
+        }
     }
 
     var body: some Scene {
@@ -31,10 +33,20 @@ struct PulsoApp: App {
 struct StoreHost: View {
     @Environment(AppModel.self) private var app
 
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
-        RootView()
-            .modelContainer(app.container)
-            .id(ObjectIdentifier(app.container))
+        if let container = app.container {
+            RootView()
+                .modelContainer(container)
+                .id(ObjectIdentifier(container))
+        } else {
+            // The store could not be opened (damaged, or before the first unlock). Nothing is deleted.
+            LoadErrorView { app.reopenStore() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { app.reopenStore() }
+                }
+        }
     }
 }
 
@@ -78,6 +90,15 @@ struct RootView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Intenta de nuevo. Si el problema sigue, reinicia la app.")
+        }
+        .alert(
+            "Gmail",
+            isPresented: Binding(get: { app.notice != nil }, set: { if !$0 { app.notice = nil } }),
+            presenting: app.notice
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { text in
+            Text(verbatim: text)
         }
         .sensoryFeedback(trigger: app.haptic) { _, new in new?.feedback }
         .onOpenURL { app.handle(url: $0) }
