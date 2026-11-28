@@ -22,7 +22,7 @@ private final class ResumeOnce: @unchecked Sendable {
 
 /// Shows Google's sign-in page in the system web authentication sheet.
 @MainActor
-final class WebSignIn: NSObject, @preconcurrency ASWebAuthenticationPresentationContextProviding {
+final class WebSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
     private var session: ASWebAuthenticationSession?
 
     /// Returns the redirect URL. Throws `.cancelled` if the user closes the sheet.
