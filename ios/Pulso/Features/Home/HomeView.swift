@@ -1,3 +1,4 @@
+import Combine
 import PulsoCore
 import SwiftData
 import SwiftUI
@@ -12,7 +13,10 @@ struct HomeView: View {
     private var records: [TransactionRecord]
     @Query(sort: \CategoryRecord.sortOrder) private var categoryRecords: [CategoryRecord]
     @Query(filter: RecordQueries.activeBudgets) private var budgetRecords: [BudgetRecord]
-    @Query(sort: \PendingMessage.receivedAt, order: .reverse) private var pendingMessages: [PendingMessage]
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    /// Counted with `fetchCount` instead of a `@Query` so the badge never loads the rows.
+    @State private var pendingCount = 0
 
     @State private var selectedRecord: TransactionRecord?
     @State private var isCreatingBudget = false
@@ -53,7 +57,7 @@ struct HomeView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    reviewBadge(count: pendingMessages.count + transactions.filter { $0.status == .needsReview }.count)
+                    reviewBadge(count: pendingCount + transactions.filter { $0.status == .needsReview }.count)
                 }
             }
             .overlay(alignment: .bottomTrailing) {
@@ -70,10 +74,21 @@ struct HomeView: View {
             .sheet(isPresented: $isCreatingBudget) {
                 BudgetEditorSheet(mode: .create(nil))
             }
-            .sheet(isPresented: $isReviewPresented) {
+            .sheet(isPresented: $isReviewPresented, onDismiss: refreshPendingCount) {
                 ReviewQueueSheet()
             }
+            .onAppear(perform: refreshPendingCount)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { refreshPendingCount() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave).receive(on: RunLoop.main)) { _ in
+                refreshPendingCount()
+            }
         }
+    }
+
+    private func refreshPendingCount() {
+        pendingCount = (try? context.fetchCount(FetchDescriptor<PendingMessage>())) ?? 0
     }
 
     // MARK: Hero
