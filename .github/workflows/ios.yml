@@ -66,6 +66,9 @@ jobs:
           test -d "$APP" || { echo "::error::Pulso.app not found"; exit 1; }
           test -d "$APP/Metadata.appintents" || { echo "::error::Metadata.appintents missing"; exit 1; }
           test -d "$APP/PlugIns/PulsoWidget.appex" || { echo "::error::PulsoWidget.appex missing"; exit 1; }
+          test -f "$APP/es.lproj/Localizable.strings" || { echo "::error::es.lproj/Localizable.strings missing"; exit 1; }
+          test -f "$APP/Assets.car" || { echo "::error::Assets.car missing"; exit 1; }
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$APP/Info.plist"
           ls -la "$APP" "$APP/Metadata.appintents" "$APP/PlugIns"
 
       - name: Install ldid
