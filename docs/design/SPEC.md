@@ -311,15 +311,19 @@ States:
 1. **"General"**
    - `NavigationLink` "Categorías" (`square.grid.2x2`) → Categorías screen.
    - Row "Moneda" · trailing value "Peso colombiano (COP)" (secondary, not tappable). Footer: "Por ahora Pulso solo maneja pesos colombianos."
-2. **"Privacidad y seguridad"**
+2. **"Conexiones"** (Phase 2)
+   - `NavigationLink` "Gmail (Nequi)" (`envelope`) with trailing status "No configurado" / "Desconectado" / "Conectado" / "Vencida" → **Gmail screen**.
+3. **"Privacidad y seguridad"**
    - `Toggle` "Guardar texto original de mensajes" — **disabled** in Phase 1, off. Row subtitle (`footnote`): "Disponible pronto". Section footer: "Si lo activas, Pulso guardará el texto del mensaje del banco junto al movimiento, cifrado con una llave que solo existe en este iPhone. Está apagado por defecto."
    - `Toggle` "Bloquear con Face ID" — disabled placeholder, subtitle "Disponible pronto". (Phase 2+: on device without biometrics the label becomes "Bloquear con código".)
    - `NavigationLink` "Cómo protegemos tus datos" (`hand.raised`) → Privacy screen.
-3. **"Datos"**
+4. **"Datos"**
    - `Button` "Borrar todos los datos" with `role: .destructive` (red system text, `trash` icon). Double confirmation, §5.4.
-4. **"Acerca de"**
+5. **"Acerca de"**
    - Row "Versión" · trailing "1.0 (12)" from `CFBundleShortVersionString` (`CFBundleVersion`). Long-press copies.
    - Row "Ver introducción" → re-presents onboarding.
+
+**Gmail screen** (Phase 2, ADR-0010): `Form`, inline title "Gmail (Nequi)". First section by state: disconnected → "Conectar con Google"; connected → "Cuenta", "Última sincronización" ("Nunca"), "Sincronizar ahora"; expired → "La conexión venció" + "Conectar de nuevo"; no client ID → "Estado · No configurado". Then "Desconectar" (destructive, dialog "¿Desconectar Gmail?") and "Qué lee y qué guarda". Results use toasts: "3 movimientos de Nequi importados", "No hay movimientos nuevos de Nequi", errors with the warning icon. Movimientos supports pull-to-refresh while connected.
 
 **Categorías screen**: `List`, title "Categorías", toolbar "Agregar" (`plus`, VoiceOver "Agregar categoría"). Section "Visibles": rows icon(32) + name, `.onMove` reorder via the system `EditButton` in the toolbar leading position (its label localizes to "Editar" automatically). The custom order is the default order used by the chip row tie-breaker and pickers. Section "Ocultas" (only if any): same rows in secondary color with `eye.slash`. Footer: "Las categorías ocultas no aparecen al registrar movimientos, pero tus movimientos anteriores las conservan."
 - Tap row → **Category editor** (`Form`, title = category name):
@@ -333,8 +337,9 @@ States:
   - Toolbar "Guardar" (changes are not live until saved; "Cancelar" discards).
 
 **Privacy screen** ("Cómo protegemos tus datos"), plain scroll text, `body` style, headings `headline`:
-- "Tus datos se quedan en tu iPhone" — "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y nada sale de tu teléfono."
+- "Tus datos se quedan en tu iPhone" — "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y no se envían a ningún servidor nuestro."
 - "Sin acceso a tus mensajes" — "iOS no permite que las apps lean tus SMS. Más adelante podrás enviar a Pulso los mensajes de tu banco con Atajos, y solo esos."
+- "Gmail, solo si lo conectas" — "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie."
 - "Tú decides" — "Puedes borrar todos tus datos cuando quieras desde Ajustes."
 
 ### 4.6 Onboarding
@@ -345,7 +350,7 @@ Shown on first launch as `.fullScreenCover` over the TabView. `TabView` with `.t
 |---|---|---|---|---|
 | 1 | `waveform.path.ecg` | Tus gastos, al día | Registra un gasto en segundos y mira cuánto llevas en el mes. | Siguiente |
 | 2 | `lock.shield` | Tus datos no salen de tu iPhone | Pulso funciona sin internet y sin cuenta. Nadie más ve tus movimientos. | Siguiente |
-| 3 | `message.badge` | Pronto, automático | Muy pronto Pulso registrará tus compras a partir de los mensajes de tu banco. Mientras tanto, toca + para agregar un gasto. | Empezar |
+| 3 | `envelope.badge` | Nequi, automático | Si conectas tu Gmail, Pulso registra tus movimientos a partir de los correos de Nequi. Es opcional y puedes hacerlo después en Ajustes. | Empezar (plus text button "Conectar Gmail" → Gmail screen, only when configured and not connected) |
 
 "Omitir" and "Empezar" both set `hasSeenOnboarding = true` and dismiss. No permissions are requested in Phase 1. With Reduce Motion, page changes use the default but no symbol effects; otherwise page 1's symbol plays `.symbolEffect(.pulse)` once.
 
@@ -432,6 +437,7 @@ Height ≥ 44, horizontal padding 12, `subheadline.weight(.medium)`. Traits `.is
 | `date` | `Date` | `.full`: time "2:15 p. m."; `.compact`: relative |
 | `note` | `String?` | Shown as 1-line secondary subtitle after category: "Mercado · Almuerzo con Ana" |
 | `needsReview` | `Bool` | Phase 2: `needsReview` icon + "Por revisar" text in subtitle |
+| `sourceName` | `String?` | Phase 2: small gray capsule ("Nequi") before the subtitle for movements imported from email; also spoken by VoiceOver |
 | `style` | `.full / .compact` | |
 Layout: `HStack(spacing: 12)`: icon 32 · `VStack(alignment: .leading, spacing: 4)` title (`headline`, 1 line) + subtitle (`meta`, 1 line) · `Spacer` · `MoneyText(.row)` + time beneath (`caption`, secondary) trailing-aligned. At AX sizes switch to a vertical layout (`ViewThatFits` or `dynamicTypeSize.isAccessibilitySize`): icon+title row, then amount on its own line leading-aligned. VoiceOver (combined): "Éxito, Mercado, 45.900 pesos, 2:15 p. m." / "Ingreso, Nómina, 1.200.000 pesos, ayer".
 
