@@ -54,7 +54,7 @@ struct TransactionDetailSheet: View {
             }
             .navigationTitle("Movimiento")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar(transaction) }
+            .toolbar { toolbarItems(transaction) }
         }
         .presentationDetents([.large])
         .interactiveDismissDisabled(isEditing && draft != original)
@@ -194,7 +194,7 @@ struct TransactionDetailSheet: View {
     // MARK: Toolbar and actions
 
     @ToolbarContentBuilder
-    private func toolbar(_ t: CoreTransaction) -> some ToolbarContent {
+    private func toolbarItems(_ t: CoreTransaction) -> some ToolbarContent {
         if isEditing {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancelar") {
