@@ -36,6 +36,17 @@ struct ModelsTests {
         #expect(DefaultCategories.category(for: "nope") == nil)
     }
 
+    @Test func defaultCategoryStyleMatchesDesignSpec() {
+        #expect(DefaultCategories.all.map(\.colorHex) == [
+            "#2E8540", "#D9480F", "#1C6DD0", "#8B5E34", "#B7791F", "#D6336C",
+            "#7048E8", "#9C36B5", "#0B7285", "#7A828A", "#6C757D",
+        ])
+        #expect(DefaultCategories.all.map(\.symbolName) == [
+            "cart.fill", "fork.knife", "bus.fill", "house.fill", "bolt.fill", "cross.case.fill",
+            "popcorn.fill", "bag.fill", "book.fill", "arrow.left.arrow.right", "square.grid.2x2.fill",
+        ])
+    }
+
     @Test func customCategoryIDsDoNotCollideWithDefaults() {
         let id = CategoryID.newCustom()
         #expect(!id.rawValue.hasPrefix("default."))

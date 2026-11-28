@@ -20,7 +20,7 @@ Swift 6 language mode; every public type is a `Sendable` value type. Nothing her
 | `CalendarDay` | Local day, used for list grouping. |
 | `Transaction`, `SpendingCategory`, `Budget` | Canonical record shapes that the SwiftData layer mirrors. |
 | `CategoryID` | String-backed ID; stable for defaults (`"default.mercado"`), lowercase UUID for custom ones. |
-| `DefaultCategories` | The 11 es-CO defaults; `Palette` holds the (placeholder) colors in one place. |
+| `DefaultCategories` | The 11 es-CO defaults; `Palette` holds the design-spec colors in one place. |
 | `Analytics` | Pure aggregates: `totals`, `spendByCategory`, `topCategories`, `delta`/`spendDelta`, `effectiveBudgets`, `budgetStatuses`, `dayGroups`. |
 | `Dedupe`, `DedupeFingerprint` | Merchant normalization and `isLikelyDuplicate(_:of:)` with a ±10 min window (ADR-0006, ADR-0009). |
 | `ManualEntryDraft`, `ManualEntryError` | Manual entry validation; errors carry a String Catalog key and an es-CO default message. |
