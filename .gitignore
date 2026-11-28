@@ -8,3 +8,6 @@ DerivedData/
 node_modules/
 target/
 .env
+
+# XcodeGen output
+ios/Generated/
