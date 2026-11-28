@@ -123,6 +123,13 @@ struct TransactionDetailSheet: View {
             case .message: Text("Mensaje del banco")
             case .wallet: Text("Apple Wallet")
             case .share: Text("Compartido")
+            case .email:
+                HStack(spacing: Theme.Space.s) {
+                    Text("Correo del banco")
+                    if let name = SourceBadge.name(for: t.source) { SourceBadge(name: name) }
+                }
+                .accessibilityElement(children: .combine)
+            case .statement: Text("Extracto")
             }
         }
 

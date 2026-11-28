@@ -2,7 +2,10 @@ import SwiftUI
 
 /// Three-page introduction shown once (design spec §4.6).
 struct OnboardingView: View {
-    let onFinish: () -> Void
+    /// The argument is true when the user chose to connect Gmail now.
+    let onFinish: (_ connectsGmail: Bool) -> Void
+
+    @Environment(GmailController.self) private var gmail
 
     private struct Page {
         let symbol: String
@@ -25,9 +28,9 @@ struct OnboardingView: View {
             button: "Siguiente"
         ),
         Page(
-            symbol: "message.badge",
-            title: "Pronto, automático",
-            body: "Muy pronto Pulso registrará tus compras a partir de los mensajes de tu banco. Mientras tanto, toca + para agregar un gasto.",
+            symbol: "envelope.badge",
+            title: "Nequi, automático",
+            body: "Si conectas tu Gmail, Pulso registra tus movimientos a partir de los correos de Nequi. Es opcional y puedes hacerlo después en Ajustes.",
             button: "Empezar"
         ),
     ]
@@ -53,7 +56,7 @@ struct OnboardingView: View {
                     if index < pages.count - 1 {
                         if reduceMotion { index += 1 } else { withAnimation { index += 1 } }
                     } else {
-                        onFinish()
+                        onFinish(false)
                     }
                 } label: {
                     Text(pages[index].button)
@@ -62,18 +65,33 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .padding(.horizontal, Theme.Space.l)
-                .padding(.bottom, Theme.Space.l)
+                .padding(.bottom, offersGmail ? 0 : Theme.Space.l)
+
+                if offersGmail {
+                    Button("Conectar Gmail") { onFinish(true) }
+                        .frame(minHeight: Theme.Size.minTarget)
+                        .padding(.bottom, Theme.Space.l)
+                }
             }
             .toolbar {
                 if index < pages.count - 1 {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Omitir") { onFinish() }
+                        Button("Omitir") { onFinish(false) }
                     }
                 }
             }
         }
         .onAppear {
             if !reduceMotion { pulse.toggle() }
+        }
+    }
+
+    /// On the last page, when this build can connect Gmail and it isn't connected yet.
+    private var offersGmail: Bool {
+        guard index == pages.count - 1 else { return false }
+        return switch gmail.status {
+        case .disconnected, .expired: true
+        case .loading, .notConfigured, .connected: false
         }
     }
 

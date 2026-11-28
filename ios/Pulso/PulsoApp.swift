@@ -5,6 +5,7 @@ import SwiftUI
 struct PulsoApp: App {
     @State private var app = AppModel()
     @State private var toasts = ToastCenter()
+    @State private var gmail = GmailController.shared
 
     init() {
         SharedStore.removeSpikeStore()
@@ -17,6 +18,10 @@ struct PulsoApp: App {
             StoreHost()
                 .environment(app)
                 .environment(toasts)
+                .environment(gmail)
+        }
+        .backgroundTask(.appRefresh(GmailController.backgroundTaskID)) {
+            await GmailController.shared.backgroundRefresh()
         }
     }
 }
@@ -36,6 +41,8 @@ struct StoreHost: View {
 struct RootView: View {
     @Environment(AppModel.self) private var app
     @Environment(ToastCenter.self) private var toasts
+    @Environment(GmailController.self) private var gmail
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(EntryPreferences.hasSeenOnboardingKey) private var hasSeenOnboarding = false
 
     var body: some View {
@@ -60,10 +67,12 @@ struct RootView: View {
                 .environment(toasts)
         }
         .fullScreenCover(isPresented: $app.isOnboardingPresented) {
-            OnboardingView {
+            OnboardingView { connectsGmail in
                 hasSeenOnboarding = true
                 app.isOnboardingPresented = false
+                if connectsGmail { app.showGmailConnection() }
             }
+            .environment(gmail)
         }
         .alert("No se pudo guardar", isPresented: $app.saveFailed) {
             Button("OK", role: .cancel) {}
@@ -72,6 +81,16 @@ struct RootView: View {
         }
         .sensoryFeedback(trigger: app.haptic) { _, new in new?.feedback }
         .onOpenURL { app.handle(url: $0) }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            switch phase {
+            case .active:
+                Task { await GmailToasts.syncAutomatically(gmail: gmail, app: app, toasts: toasts) }
+            case .background:
+                gmail.scheduleBackgroundRefresh()
+            default:
+                break
+            }
+        }
         .onAppear {
             if !hasSeenOnboarding { app.isOnboardingPresented = true }
         }

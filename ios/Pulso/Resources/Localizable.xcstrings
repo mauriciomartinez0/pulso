@@ -67,6 +67,29 @@
         }
       }
     },
+    "%lld movimientos de Nequi importados": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld movimiento de Nequi importado"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld movimientos de Nequi importados"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld por ciento": {
       "extractionState": "manual",
       "localizations": {
@@ -397,6 +420,72 @@
         }
       }
     },
+    "Conectado": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        }
+      }
+    },
+    "Conectar": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        }
+      }
+    },
+    "Conectar Gmail": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar Gmail"
+          }
+        }
+      }
+    },
+    "Conectar con Google": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar con Google"
+          }
+        }
+      }
+    },
+    "Conectar de nuevo": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar de nuevo"
+          }
+        }
+      }
+    },
+    "Conexiones": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexiones"
+          }
+        }
+      }
+    },
     "Confirma que quieres borrar todo": {
       "extractionState": "manual",
       "localizations": {
@@ -441,6 +530,17 @@
         }
       }
     },
+    "Correo del banco": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo del banco"
+          }
+        }
+      }
+    },
     "Crear presupuesto": {
       "extractionState": "manual",
       "localizations": {
@@ -448,6 +548,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Crear presupuesto"
+          }
+        }
+      }
+    },
+    "Cuenta": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
           }
         }
       }
@@ -547,6 +658,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descartar todos"
+          }
+        }
+      }
+    },
+    "Desconectado": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectado"
+          }
+        }
+      }
+    },
+    "Desconectar": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
           }
         }
       }
@@ -716,6 +849,17 @@
         }
       }
     },
+    "Es opcional. Se abrirá la página de Google para que elijas tu cuenta y des permiso de solo lectura.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es opcional. Se abrirá la página de Google para que elijas tu cuenta y des permiso de solo lectura."
+          }
+        }
+      }
+    },
     "Escribe BORRAR para confirmar.": {
       "extractionState": "manual",
       "localizations": {
@@ -723,6 +867,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escribe BORRAR para confirmar."
+          }
+        }
+      }
+    },
+    "Esta versión de Pulso no tiene un ID de cliente de Google. Puedes seguir registrando tus movimientos a mano.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión de Pulso no tiene un ID de cliente de Google. Puedes seguir registrando tus movimientos a mano."
+          }
+        }
+      }
+    },
+    "Estado": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado"
+          }
+        }
+      }
+    },
+    "Extracto": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extracto"
+          }
+        }
+      }
+    },
+    "Falta el permiso para leer correos. Conecta de nuevo y marca la casilla de Gmail.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta el permiso para leer correos. Conecta de nuevo y marca la casilla de Gmail."
           }
         }
       }
@@ -892,6 +1080,72 @@
         }
       }
     },
+    "Gmail (Nequi)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gmail (Nequi)"
+          }
+        }
+      }
+    },
+    "Gmail desconectado": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gmail desconectado"
+          }
+        }
+      }
+    },
+    "Gmail no respondió bien. Intenta más tarde.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gmail no respondió bien. Intenta más tarde."
+          }
+        }
+      }
+    },
+    "Gmail, solo si lo conectas": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gmail, solo si lo conectas"
+          }
+        }
+      }
+    },
+    "Google pide iniciar sesión de nuevo cada 7 días. Tus movimientos siguen guardados.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google pide iniciar sesión de nuevo cada 7 días. Tus movimientos siguen guardados."
+          }
+        }
+      }
+    },
+    "Google recibió demasiadas solicitudes. Intenta en unos minutos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google recibió demasiadas solicitudes. Intenta en unos minutos."
+          }
+        }
+      }
+    },
     "Guardar": {
       "extractionState": "manual",
       "localizations": {
@@ -1053,6 +1307,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intenta de nuevo. Tus datos siguen guardados en este iPhone."
+          }
+        }
+      }
+    },
+    "La API de Gmail no está activada en tu proyecto de Google Cloud.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La API de Gmail no está activada en tu proyecto de Google Cloud."
+          }
+        }
+      }
+    },
+    "La conexión con Gmail no está configurada en esta versión.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conexión con Gmail no está configurada en esta versión."
+          }
+        }
+      }
+    },
+    "La conexión con Gmail venció. Conéctala de nuevo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conexión con Gmail venció. Conéctala de nuevo."
+          }
+        }
+      }
+    },
+    "La conexión venció": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conexión venció"
           }
         }
       }
@@ -1266,17 +1564,6 @@
         }
       }
     },
-    "Muy pronto Pulso registrará tus compras a partir de los mensajes de tu banco. Mientras tanto, toca + para agregar un gasto.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muy pronto Pulso registrará tus compras a partir de los mensajes de tu banco. Mientras tanto, toca + para agregar un gasto."
-          }
-        }
-      }
-    },
     "Más…": {
       "extractionState": "manual",
       "localizations": {
@@ -1295,6 +1582,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nada por aquí"
+          }
+        }
+      }
+    },
+    "Nequi, automático": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nequi, automático"
+          }
+        }
+      }
+    },
+    "No configurado": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No configurado"
           }
         }
       }
@@ -1321,6 +1630,17 @@
         }
       }
     },
+    "No hay movimientos nuevos de Nequi": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay movimientos nuevos de Nequi"
+          }
+        }
+      }
+    },
     "No pudimos cargar tus datos": {
       "extractionState": "manual",
       "localizations": {
@@ -1328,6 +1648,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "No pudimos cargar tus datos"
+          }
+        }
+      }
+    },
+    "No pudimos conectar con Google. Intenta de nuevo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos conectar con Google. Intenta de nuevo."
+          }
+        }
+      }
+    },
+    "No pudimos usar el llavero del iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos usar el llavero del iPhone."
+          }
+        }
+      }
+    },
+    "No se conectó Gmail.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se conectó Gmail."
+          }
+        }
+      }
+    },
+    "No se pudieron guardar los movimientos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron guardar los movimientos."
           }
         }
       }
@@ -1383,6 +1747,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nuevo presupuesto"
+          }
+        }
+      }
+    },
+    "Nunca": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca"
           }
         }
       }
@@ -1563,17 +1938,6 @@
         }
       }
     },
-    "Pronto, automático": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pronto, automático"
-          }
-        }
-      }
-    },
     "Puedes borrar todos tus datos cuando quieras desde Ajustes.": {
       "extractionState": "manual",
       "localizations": {
@@ -1581,6 +1945,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puedes borrar todos tus datos cuando quieras desde Ajustes."
+          }
+        }
+      }
+    },
+    "Puedes desconectar cuando quieras.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes desconectar cuando quieras."
+          }
+        }
+      }
+    },
+    "Pulso borrará el permiso de este iPhone y le pedirá a Google que lo quite. Tus movimientos no se borran.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulso borrará el permiso de este iPhone y le pedirá a Google que lo quite. Tus movimientos no se borran."
           }
         }
       }
@@ -1596,13 +1982,13 @@
         }
       }
     },
-    "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y nada sale de tu teléfono.": {
+    "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y no se envían a ningún servidor nuestro.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y nada sale de tu teléfono."
+            "value": "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y no se envían a ningún servidor nuestro."
           }
         }
       }
@@ -1614,6 +2000,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pulso recibió estos mensajes desde Atajos. Muy pronto los convertirá en movimientos automáticamente; por ahora no guarda su texto."
+          }
+        }
+      }
+    },
+    "Pulso también sincroniza al abrir la app y, cuando iOS lo permite, en segundo plano.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulso también sincroniza al abrir la app y, cuando iOS lo permite, en segundo plano."
           }
         }
       }
@@ -1658,6 +2055,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitar filtros"
+          }
+        }
+      }
+    },
+    "Qué lee y qué guarda": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué lee y qué guarda"
           }
         }
       }
@@ -1761,6 +2169,17 @@
         }
       }
     },
+    "Si conectas tu Gmail, Pulso registra tus movimientos a partir de los correos de Nequi. Es opcional y puedes hacerlo después en Ajustes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si conectas tu Gmail, Pulso registra tus movimientos a partir de los correos de Nequi. Es opcional y puedes hacerlo después en Ajustes."
+          }
+        }
+      }
+    },
     "Si lo activas, Pulso guardará el texto del mensaje del banco junto al movimiento, cifrado con una llave que solo existe en este iPhone. Está apagado por defecto.": {
       "extractionState": "manual",
       "localizations": {
@@ -1805,6 +2224,17 @@
         }
       }
     },
+    "Sin conexión a internet. Intenta más tarde.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión a internet. Intenta más tarde."
+          }
+        }
+      }
+    },
     "Sin gastos este mes todavía": {
       "extractionState": "manual",
       "localizations": {
@@ -1838,6 +2268,17 @@
         }
       }
     },
+    "Sincronizar ahora": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar ahora"
+          }
+        }
+      }
+    },
     "Sobraron %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1856,6 +2297,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sobraron %@."
+          }
+        }
+      }
+    },
+    "Solo guarda el monto, la fecha y el comercio o la persona. El texto del correo no se guarda.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo guarda el monto, la fecha y el comercio o la persona. El texto del correo no se guarda."
+          }
+        }
+      }
+    },
+    "Solo lee los correos de nequi.com.co. Nada más de tu buzón.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo lee los correos de nequi.com.co. Nada más de tu buzón."
           }
         }
       }
@@ -1970,6 +2433,17 @@
         }
       }
     },
+    "Todo pasa en tu iPhone, directo con Google. No se envía nada a nadie más.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo pasa en tu iPhone, directo con Google. No se envía nada a nadie más."
+          }
+        }
+      }
+    },
     "Todos": {
       "extractionState": "manual",
       "localizations": {
@@ -2010,6 +2484,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total del mes"
+          }
+        }
+      }
+    },
+    "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie."
           }
         }
       }
@@ -2076,6 +2561,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tú decides"
+          }
+        }
+      }
+    },
+    "Vencida": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencida"
           }
         }
       }
@@ -2296,6 +2792,17 @@
         }
       }
     },
+    "¿Desconectar Gmail?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desconectar Gmail?"
+          }
+        }
+      }
+    },
     "¿Eliminar %@?": {
       "extractionState": "manual",
       "localizations": {
@@ -2336,6 +2843,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ícono"
+          }
+        }
+      }
+    },
+    "Última sincronización": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última sincronización"
           }
         }
       }

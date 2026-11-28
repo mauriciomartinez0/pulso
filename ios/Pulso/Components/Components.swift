@@ -55,6 +55,8 @@ struct TransactionRow: View {
     let date: Date
     var note: String? = nil
     var needsReview = false
+    /// Where an imported movement came from ("Nequi").
+    var sourceName: String? = nil
     var style: Style = .full
     var now: Date = .now
 
@@ -106,13 +108,17 @@ struct TransactionRow: View {
             Text(verbatim: title)
                 .font(.headline)
                 .lineLimit(1)
-            if needsReview || !subtitle.isEmpty {
+            if needsReview || sourceName != nil || !subtitle.isEmpty {
                 HStack(spacing: Theme.Space.xs) {
                     if needsReview {
                         Image(systemName: "questionmark.circle.fill")
                             .foregroundStyle(Theme.needsReview)
                         Text("Por revisar")
                             .foregroundStyle(Theme.needsReview)
+                    }
+                    if let sourceName {
+                        SourceBadge(name: sourceName)
+                            .layoutPriority(1)
                     }
                     if !subtitle.isEmpty {
                         Text(verbatim: subtitle)
@@ -139,6 +145,7 @@ struct TransactionRow: View {
         parts.append(title)
         if merchant != nil { parts.append(categoryName) }
         if let note { parts.append(note) }
+        if let sourceName { parts.append(sourceName) }
         if needsReview { parts.append(String(localized: "Por revisar")) }
         parts.append(MoneyFormatter.spokenString(amount))
         parts.append(timeLabel)
@@ -158,9 +165,30 @@ extension TransactionRow {
             date: t.date,
             note: t.note,
             needsReview: t.status == .needsReview,
+            sourceName: SourceBadge.name(for: t.source),
             style: style,
             now: now
         )
+    }
+}
+
+/// Small "Nequi" capsule on movements imported from the bank's emails.
+struct SourceBadge: View {
+    let name: String
+
+    var body: some View {
+        Text(verbatim: name)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, Theme.Space.s)
+            .padding(.vertical, Theme.Space.xxs)
+            .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
+            .lineLimit(1)
+    }
+
+    /// `nil` for movements that show no badge.
+    static func name(for source: TransactionSource) -> String? {
+        source == .email ? "Nequi" : nil
     }
 }
 

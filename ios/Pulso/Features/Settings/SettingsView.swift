@@ -7,6 +7,7 @@ import UIKit
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(ToastCenter.self) private var toasts
+    @Environment(GmailController.self) private var gmail
     @AppStorage(EntryPreferences.lastUsedCategoryKey) private var lastUsedCategory = ""
 
     @State private var isConfirmingErase = false
@@ -25,6 +26,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        @Bindable var app = app
         NavigationStack {
             Form {
                 Section {
@@ -40,6 +42,18 @@ struct SettingsView: View {
                     Text("General")
                 } footer: {
                     Text("Por ahora Pulso solo maneja pesos colombianos.")
+                }
+
+                Section("Conexiones") {
+                    NavigationLink {
+                        GmailConnectionView()
+                    } label: {
+                        LabeledContent {
+                            gmailStatus
+                        } label: {
+                            Label("Gmail (Nequi)", systemImage: "envelope")
+                        }
+                    }
                 }
 
                 Section {
@@ -116,6 +130,9 @@ struct SettingsView: View {
             .navigationTitle("Ajustes")
             .navigationBarTitleDisplayMode(.large)
             .toastHost()
+            .navigationDestination(isPresented: $app.isGmailScreenPresented) {
+                GmailConnectionView()
+            }
             .confirmationDialog("¿Borrar todos los datos?", isPresented: $isConfirmingErase, titleVisibility: .visible) {
                 Button("Continuar", role: .destructive) {
                     confirmationText = ""
@@ -129,7 +146,11 @@ struct SettingsView: View {
                 TextField("BORRAR", text: $confirmationText)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                Button("Borrar todo", role: .destructive) { eraseAll() }
+                Button("Borrar todo", role: .destructive) {
+                    guard confirmationMatches else { return }
+                    confirmationText = ""
+                    Task { await eraseAll() }
+                }
                     .disabled(!confirmationMatches)
                 Button("Cancelar", role: .cancel) {}
             } message: {
@@ -138,11 +159,20 @@ struct SettingsView: View {
         }
     }
 
-    private func eraseAll() {
-        guard confirmationMatches else { return }
-        confirmationText = ""
+    @ViewBuilder
+    private var gmailStatus: some View {
+        switch gmail.status {
+        case .loading: EmptyView()
+        case .notConfigured: Text("No configurado")
+        case .disconnected: Text("Desconectado")
+        case .connected: Text("Conectado")
+        case .expired: Text("Vencida")
+        }
+    }
+
+    private func eraseAll() async {
         do {
-            try StoreActions.eraseAll(app: app)
+            try await StoreActions.eraseAll(app: app)
         } catch {
             app.saveFailed = true
             return
@@ -162,11 +192,15 @@ struct PrivacyView: View {
             VStack(alignment: .leading, spacing: Theme.Space.xl) {
                 block(
                     "Tus datos se quedan en tu iPhone",
-                    "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y nada sale de tu teléfono."
+                    "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y no se envían a ningún servidor nuestro."
                 )
                 block(
                     "Sin acceso a tus mensajes",
                     "iOS no permite que las apps lean tus SMS. Más adelante podrás enviar a Pulso los mensajes de tu banco con Atajos, y solo esos."
+                )
+                block(
+                    "Gmail, solo si lo conectas",
+                    "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie."
                 )
                 block("Tú decides", "Puedes borrar todos tus datos cuando quieras desde Ajustes.")
             }

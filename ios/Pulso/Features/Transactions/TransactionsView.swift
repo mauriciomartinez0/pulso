@@ -6,6 +6,7 @@ import SwiftUI
 struct TransactionsView: View {
     @Environment(AppModel.self) private var app
     @Environment(ToastCenter.self) private var toasts
+    @Environment(GmailController.self) private var gmail
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -80,6 +81,9 @@ struct TransactionsView: View {
                         }
                     }
                     .listStyle(.insetGrouped)
+                    .modifier(RefreshWhen(isEnabled: gmail.isConnected) {
+                        await GmailToasts.syncNow(gmail: gmail, app: app, toasts: toasts)
+                    })
                     .overlay {
                         if filtered.isEmpty {
                             if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -290,6 +294,25 @@ struct TransactionsView: View {
 
     private func resetFilters() {
         app.transactionsFilter = TransactionFilter.default(currentMonth: Month(containing: .now))
+    }
+}
+
+/// Pull-to-refresh only when there is something to refresh from.
+private struct RefreshWhen: ViewModifier {
+    let isEnabled: Bool
+    let action: @MainActor @Sendable () async -> Void
+
+    init(isEnabled: Bool, action: @escaping @MainActor @Sendable () async -> Void) {
+        self.isEnabled = isEnabled
+        self.action = action
+    }
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.refreshable { await action() }
+        } else {
+            content
+        }
     }
 }
 
