@@ -25,3 +25,9 @@ Status: accepted (2026-11-28). Changes the plan: email ingestion moves from the 
 - The Google project stays in "Testing" (only the user as test user): Google expires refresh tokens after 7 days, so the user signs in again weekly (same rhythm as xtool re-signing). Publishing would require Google's restricted-scope verification.
 - Card purchases may be missing from email; the monthly PDF covers them.
 - New sensitive surface: OAuth tokens and email content in memory. Security review must cover token storage, the sender/DKIM check, and that no email body is persisted.
+
+## Amendment (2026-11-28): notifications
+Not every Nequi movement is emailed. iOS 27 Shortcuts can run an automation when an app posts a notification and
+passes its text; no public API lets an app read other apps' notifications directly. `LogNequiNotificationIntent`
+therefore receives that text. Recognized formats become movements, other texts that mention money only count in
+"Por revisar", and the text is never stored. An email for the same movement is linked to it and adds the name.

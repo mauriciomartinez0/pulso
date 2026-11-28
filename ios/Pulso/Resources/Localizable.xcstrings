@@ -1444,6 +1444,17 @@
         }
       }
     },
+    "La notificación no es un movimiento": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La notificación no es un movimiento"
+          }
+        }
+      }
+    },
     "Las categorías ocultas no aparecen al registrar movimientos, pero tus movimientos anteriores las conservan.": {
       "extractionState": "manual",
       "localizations": {
@@ -1642,6 +1653,17 @@
         }
       }
     },
+    "Movimiento de Nequi registrado": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movimiento de Nequi registrado"
+          }
+        }
+      }
+    },
     "Movimiento eliminado": {
       "extractionState": "manual",
       "localizations": {
@@ -1836,6 +1858,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota"
+          }
+        }
+      }
+    },
+    "Notificación guardada en Pulso para revisar": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificación guardada en Pulso para revisar"
           }
         }
       }
@@ -2192,6 +2225,17 @@
         }
       }
     },
+    "Registra en Pulso el movimiento de una notificación de Nequi.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra en Pulso el movimiento de una notificación de Nequi."
+          }
+        }
+      }
+    },
     "Registra un gasto en segundos y mira cuánto llevas en el mes.": {
       "extractionState": "manual",
       "localizations": {
@@ -2232,6 +2276,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registrar movimiento de Pulso"
+          }
+        }
+      }
+    },
+    "Registrar notificación": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar notificación"
+          }
+        }
+      }
+    },
+    "Registrar notificación de Nequi": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar notificación de Nequi"
           }
         }
       }
@@ -2474,6 +2540,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Te pasaste por %@."
+          }
+        }
+      }
+    },
+    "Texto de la notificación": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto de la notificación"
           }
         }
       }

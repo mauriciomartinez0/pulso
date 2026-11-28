@@ -37,6 +37,7 @@ Swift 6 language mode; every public type is a `Sendable` value type. Nothing her
 | `TransactionFilter`, `TransactionSearch`, `MerchantSuggestions` | Movimientos filters, accent-insensitive search, merchant suggestion chips. |
 | `EmailEnvelope`, `ParsedMovement`, `PaymentMethod` | Input and output of the email parser (ADR-0010). |
 | `NequiEmailParser` | Trusted-sender check (domain + Gmail's DKIM verdict) and parsing of Nequi movement emails. |
+| `NequiNotificationParser` | Nequi push texts handed over by a Shortcuts automation. |
 | `EmailText`, `GmailAPI` | HTML to text, and pure Gmail API helpers (query, base64url, message JSON). |
 
 ## Conventions

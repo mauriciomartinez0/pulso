@@ -33,23 +33,7 @@ struct LogTransactionFromMessageIntent: AppIntent {
         _ = MessageIntake.boundedText(text)
 
         let context = try SharedStore.container().mainContext
-        let now = Date.now
-        let senderName = MessageIntake.normalizedSender(sender)
-
-        var latest = FetchDescriptor<PendingMessage>(sortBy: [SortDescriptor(\.receivedAt, order: .reverse)])
-        latest.fetchLimit = 1
-        let previous = try context.fetch(latest).first
-        if MessageIntake.shouldRecord(sender: senderName, at: now, previousSender: previous?.sender, previousDate: previous?.receivedAt) {
-            let existingCount = try context.fetchCount(FetchDescriptor<PendingMessage>())
-            let overflow = MessageIntake.overflowAfterInsert(existingCount: existingCount)
-            if overflow > 0 {
-                var oldest = FetchDescriptor<PendingMessage>(sortBy: [SortDescriptor(\.receivedAt, order: .forward)])
-                oldest.fetchLimit = overflow
-                for message in try context.fetch(oldest) { context.delete(message) }
-            }
-            context.insert(PendingMessage(receivedAt: now, sender: senderName))
-            try context.save()
-        }
+        try PendingMessageStore.record(sender: sender, at: .now, in: context)
 
         let message = String(localized: "Mensaje guardado en Pulso para revisar")
         return .result(value: message, dialog: "\(message)")
@@ -66,6 +50,12 @@ struct PulsoShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Registrar movimiento",
             systemImageName: "square.and.arrow.down"
+        )
+        AppShortcut(
+            intent: LogNequiNotificationIntent(),
+            phrases: ["Registrar notificación de Nequi en \(.applicationName)"],
+            shortTitle: "Registrar notificación",
+            systemImageName: "bell.badge"
         )
     }
 }

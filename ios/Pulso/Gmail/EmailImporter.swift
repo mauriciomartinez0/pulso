@@ -160,6 +160,10 @@ final class EmailImporter {
                 // Already registered (by hand, or from a bank message): remember the email and keep
                 // the user's version.
                 existing.externalID = transaction.externalID
+                // Notifications carry no name; the email does.
+                if existing.sourceRaw == TransactionSource.message.rawValue, existing.merchant == nil {
+                    existing.merchant = transaction.merchant
+                }
                 existing.updatedAt = now
                 continue
             }
