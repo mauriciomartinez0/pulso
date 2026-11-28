@@ -6,6 +6,9 @@ La app se compila en GitHub Actions (macOS + Xcode) y se instala desde Linux con
 ## Requisitos
 
 - `gh` autenticado y `xtool` con sesión iniciada (`xtool auth`).
+- **xtool 2.0.0-beta.2 o superior.** La 1.24.0 quita el App Group en cuentas gratuitas
+  (lo marca como capacidad de pago) y el widget no ve los datos. La beta está en
+  `~/.local/share/xtool-beta/xtool`.
 - iPhone conectado por USB, desbloqueado y con "Confiar en este computador" aceptado.
 - Modo de desarrollador activado en el iPhone (Ajustes → Privacidad y seguridad → Modo de desarrollador).
 
@@ -23,12 +26,15 @@ Sin `<ID>`, `gh run download -n Pulso-ipa` te deja elegir el run de forma intera
 ## 2. Instalar
 
 ```bash
-xtool install Pulso.ipa
+~/.local/share/xtool-beta/xtool install --usb Pulso.ipa
 ```
 
 xtool cambia los identificadores a `XTL-<id>.com.mauromm.pulso` (y el App Group a
 `group.XTL-<id>.com.mauromm.pulso`); la app lo deriva sola en tiempo de ejecución (ADR-0005).
-Con la cuenta gratuita la instalación vence a los **7 días**: repite `xtool install` para renovarla.
+Con la cuenta gratuita la instalación vence a los **7 días**: repite el `xtool install` para renovarla.
+
+Si la primera instalación falla con *"An Application Group with Identifier ... is not available"*,
+vuelve a ejecutarla: la app y el widget crean el grupo a la vez y la segunda petición choca.
 
 ## 3. Confiar en el perfil de desarrollador
 

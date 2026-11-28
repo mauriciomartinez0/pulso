@@ -72,9 +72,8 @@ jobs:
         run: brew install ldid
 
       - name: Ad-hoc sign with entitlements (inside-out, ldid)
-        # xtool 1.24 reads entitlements from each executable's existing signature with an ldid-style
-        # parser; it does not pick them up from Apple codesign output, so the profile would miss the
-        # App Group. ldid writes a signature it reads.
+        # xtool reads entitlements from each executable's existing signature, so they must be embedded
+        # here. Needs xtool >= 2.0.0-beta.2: 1.24 drops App Groups on free accounts.
         run: |
           APP="$DERIVED_DATA/Build/Products/Release-iphoneos/Pulso.app"
           WIDGET="$APP/PlugIns/PulsoWidget.appex"
