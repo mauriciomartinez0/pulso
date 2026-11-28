@@ -56,7 +56,8 @@ struct MonthSpendProvider: TimelineProvider {
     }
 
     static func load(now: Date) -> MonthSpendEntry {
-        let context = ModelContext(SharedStore.container)
+        // A fresh container per load: the app may have replaced the store files ("Borrar todos los datos").
+        let context = ModelContext(SharedStore.makeContainer())
         let month = Month(containing: now)
         let since = month.previous.range().lowerBound
         let transactions = (try? context.fetch(FetchDescriptor<TransactionRecord>(
@@ -129,10 +130,13 @@ struct MonthSpendWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .widgetAccentable()
+                    .privacySensitive()
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Gastado este mes, \(MoneyFormatter.spokenString(entry.spent))"))
+            .privacySensitive()
             footer
+                .privacySensitive()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -202,9 +206,11 @@ struct MonthSpendWidgetView: View {
                     Text(verbatim: MoneyFormatter.widgetString(item.spent, maxCharacters: 8))
                         .font(.caption.monospacedDigit())
                         .lineLimit(1)
+                        .privacySensitive()
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: "\(item.name), \(MoneyFormatter.spokenString(item.spent))"))
+                .privacySensitive()
             }
             Spacer(minLength: 0)
             HStack {
