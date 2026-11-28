@@ -68,6 +68,8 @@ jobs:
           test -d "$APP/PlugIns/PulsoWidget.appex" || { echo "::error::PulsoWidget.appex missing"; exit 1; }
           test -f "$APP/es.lproj/Localizable.strings" || { echo "::error::es.lproj/Localizable.strings missing"; exit 1; }
           test -f "$APP/Assets.car" || { echo "::error::Assets.car missing"; exit 1; }
+          test -f "$APP/PrivacyInfo.xcprivacy" || { echo "::error::PrivacyInfo.xcprivacy missing"; exit 1; }
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
           /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$APP/Info.plist"
           ls -la "$APP" "$APP/Metadata.appintents" "$APP/PlugIns"
 
