@@ -43,14 +43,14 @@ Ajustes → General → VPN y gestión de dispositivos → (tu Apple ID) → **C
 
 ## 4. Comprobar el App Group
 
-Abre Pulso. En la sección **Diagnóstico** debe aparecer:
+Abre Pulso → pestaña **Ajustes**. En la sección **Diagnóstico** debe aparecer:
 
 - **App Group**: `group.XTL-<id>.com.mauromm.pulso`
 - **Contenedor compartido**: **Disponible** (en verde). Si dice "No disponible", el App Group no quedó
   en la firma; avísame con una captura.
 
-Toca **+ (Agregar prueba)** y luego añade el widget **Pulso → Movimientos** a la pantalla de inicio:
-debe mostrar el mismo número de movimientos que la app.
+Registra un gasto con el botón **+** y luego añade el widget **Pulso → Gastado este mes** a la pantalla
+de inicio: debe mostrar el mismo total que **Inicio** en la app.
 
 ## 5. Probar la automatización de Mensajes
 
@@ -67,8 +67,10 @@ debe mostrar el mismo número de movimientos que la app.
 Prueba: pide a alguien (o envíate desde otro dispositivo) un SMS/iMessage que contenga la palabra
 `compra`, por ejemplo `Bancolombia: compra por $45.900 en EXITO`. Sin abrir la app:
 
-- Debe aparecer el aviso de Atajos con **"Registrado: Bancolombia: compra por $45.900 en EXITO"**.
-- Al abrir Pulso, el mensaje está en la lista y el widget sube en 1.
+- Debe aparecer el aviso de Atajos con **"Mensaje guardado en Pulso para revisar"**.
+- Al abrir Pulso, **Inicio** muestra el indicador **Por revisar** (signo de pregunta) con el número de
+  mensajes recibidos. Pulso todavía no guarda el texto del mensaje ni lo convierte en movimiento: eso llega
+  en la fase 2 (lector de mensajes).
 
 También puedes probar la acción a mano: Atajos → nuevo atajo → acción **Registrar movimiento de Pulso**
 con un texto fijo → ▶︎.
