@@ -27,7 +27,7 @@ private func verified(_ host: String) -> String {
     "mx.google.com; dkim=pass header.i=@\(host) header.s=s header.b=x; spf=pass (google.com: ok) smtp.mailfrom=b; dmarc=pass (p=REJECT) header.from=\(host)"
 }
 
-private func email(_ subject: String, _ text: String, received: String = "2026-09-19T20:57:04Z", from: String = "somos@nequi.com.co") -> EmailEnvelope {
+private func email(_ subject: String, _ text: String, received: String = "2026-08-22T23:25:10Z", from: String = "somos@nequi.com.co") -> EmailEnvelope {
     EmailEnvelope(messageID: "gmail:1", from: from, subject: subject, receivedAt: instant(received), text: text, authenticationResults: verified("nequi.com.co"))
 }
 
@@ -98,59 +98,59 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
     // Same shape as the real HTML: no space before <p>, narrow no-break space in "p. m.".
     private let html = """
     <html><head><title>NEQUI</title><style>td{color:red}</style></head><body><table><tr><td>&iexcl;Pago exitoso!</td></tr>
-    <tr><td>Hiciste un pago en CAF&Eacute; &amp; CINE SAS por $28.700<p style="x">Fecha: El 19 de septiembre de 2026<br>Hora: 3:57 p.\u{202F}m.<br>CUS: 1</p></td></tr></table></body></html>
+    <tr><td>Hiciste un pago en CAF&Eacute; &amp; CINE SAS por $28.700<p style="x">Fecha: El 22 de agosto de 2026<br>Hora: 6:25 p.\u{202F}m.<br>CUS: 1</p></td></tr></table></body></html>
     """
 
     @Test func htmlBody() throws {
         let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", EmailText.plainText(fromHTML: html))))
         #expect(m.merchant == "CAFÉ & CINE SAS")
         #expect(m.amount == cop(28_700))
-        #expect(m.occurredAt == bogota(2026, 9, 19, 15, 57))
+        #expect(m.occurredAt == bogota(2026, 8, 22, 18, 25))
     }
 
     @Test(arguments: [("12:05 a.m", 0), ("12:05 p.m.", 12), ("1:05 p. m.", 13), ("11:05 A.M.", 11)])
     func clock(_ time: String, _ hour: Int) throws {
-        let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El 19 de Septiembre de 2026 Hora: \(time) CUS: 1")))
-        #expect(m.occurredAt == bogota(2026, 9, 19, hour, 5))
+        let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El 22 de Agosto de 2026 Hora: \(time) CUS: 1")))
+        #expect(m.occurredAt == bogota(2026, 8, 22, hour, 5))
     }
 
     @Test func crlfAndCents() throws {
-        let m = try #require(NequiEmailParser.parse(email("¡PAGO EXITOSO!", "Hiciste un pago en X\r\npor $1.000,50\r\nFecha: El 19 de septiembre de 2026\r\nHora: 3:57 p.m")))
+        let m = try #require(NequiEmailParser.parse(email("¡PAGO EXITOSO!", "Hiciste un pago en X\r\npor $1.000,50\r\nFecha: El 22 de agosto de 2026\r\nHora: 6:25 p.m")))
         #expect(m.amount.minorUnits == 100_050)
     }
 
     @Test(arguments: ["0", "1.00", "99.999.999.999.999.999.999"])
     func badAmounts(_ amount: String) {
-        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $\(amount) Fecha: El 19 de septiembre de 2026 Hora: 3:57 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $\(amount) Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m")) == nil)
     }
 
     @Test(arguments: ["31 de febrero de 2026", "10 de foo de 2026", "0 de mayo de 2026"])
     func badDates(_ date: String) {
-        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El \(date) Hora: 3:57 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El \(date) Hora: 6:25 p.m")) == nil)
     }
 
     @Test func oldDateNeedsReview() throws {
-        let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El 1 de enero de 2026 Hora: 3:57 p.m")))
+        let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El 1 de enero de 2026 Hora: 6:25 p.m")))
         #expect(m.confidence < 0.8)
     }
 
     @Test func billDateMismatchUsesBodyDateAtNoon() throws {
-        let m = try #require(NequiEmailParser.parse(email("Comprobante de Pago Claro", "Listo tu pago en Claro Pagaste con Nequi tu factura por $5.000 Estado: Exitoso Fecha: 18/Sept/2026")))
-        #expect(m.occurredAt == bogota(2026, 9, 18))
+        let m = try #require(NequiEmailParser.parse(email("Comprobante de Pago Claro", "Listo tu pago en Claro Pagaste con Nequi tu factura por $5.000 Estado: Exitoso Fecha: 21/Ago/2026")))
+        #expect(m.occurredAt == bogota(2026, 8, 21))
         #expect(m.confidence < 0.8)
     }
 
     @Test func billNotSuccessfulIsIgnored() {
-        #expect(NequiEmailParser.parse(email("Comprobante de Pago Claro", "Listo tu pago en Claro Pagaste con Nequi tu factura por $5.000 Estado: Rechazado Fecha: 19/Sep/2026")) == nil)
+        #expect(NequiEmailParser.parse(email("Comprobante de Pago Claro", "Listo tu pago en Claro Pagaste con Nequi tu factura por $5.000 Estado: Rechazado Fecha: 22/Ago/2026")) == nil)
     }
 
     @Test func subjectDecidesTheFormat() {
-        #expect(NequiEmailParser.parse(email("Promo", "Hiciste un pago en X por $1.000 Fecha: El 19 de septiembre de 2026 Hora: 3:57 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("Promo", "Hiciste un pago en X por $1.000 Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m")) == nil)
     }
 
     @Test func textIsBounded() {
         let padding = String(repeating: "x ", count: 40_000)
-        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", padding + "Hiciste un pago en X por $1.000 Fecha: El 19 de septiembre de 2026 Hora: 3:57 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", padding + "Hiciste un pago en X por $1.000 Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m")) == nil)
     }
 }
 
@@ -176,7 +176,7 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
 
     private func json(_ parts: String) -> Data {
         Data("""
-        {"id":"m1","internalDate":"1789851424000","payload":{"mimeType":"multipart/alternative","headers":[
+        {"id":"m1","internalDate":"1787441110000","payload":{"mimeType":"multipart/alternative","headers":[
         {"name":"FROM","value":"somos@nequi.com.co"},{"name":"Subject","value":"Hola"},
         {"name":"Authentication-Results","value":"mx.google.com; first"},{"name":"Authentication-Results","value":"forged"}],"parts":[\(parts)]}}
         """.utf8)
@@ -192,7 +192,7 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
         #expect(e.from == "somos@nequi.com.co")
         #expect(e.text == "Hola tú")
         #expect(e.authenticationResults == "mx.google.com; first")
-        #expect(e.receivedAt == instant("2026-09-19T20:57:04Z"))
+        #expect(e.receivedAt == instant("2026-08-22T23:25:10Z"))
     }
 
     @Test func envelopePrefersPlainTextAndSkipsAttachments() throws {
