@@ -29,13 +29,12 @@ Los nombres de los menús son los de la consola de Google al escribir esta guía
 
 1. **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth**.
 2. Tipo de aplicación: **iOS**.
-3. ID del paquete (Bundle ID): `XTL-3XLBCSM34F.com.mauromm.pulso`
+3. ID del paquete (Bundle ID): `XTL-<TU-ID>.com.mauromm.pulso` (cópialo de Pulso → Ajustes → Diagnóstico → **Bundle ID**)
 4. Deja vacíos App Store ID y Team ID, y **Crear**.
 5. Copia el **ID de cliente**: termina en `.apps.googleusercontent.com`.
 
-¿Por qué ese Bundle ID? El proyecto usa `com.mauromm.pulso`, pero xtool lo cambia a `XTL-<id>.com.mauromm.pulso`
-al firmar con tu cuenta gratuita de Apple, y ese es el que queda instalado. Compáralo con
-Ajustes → Diagnóstico → **Bundle ID** en la app: si es distinto, usa el que muestra la app.
+¿Por qué ese Bundle ID? El proyecto usa `com.mauromm.pulso`, pero xtool lo cambia a `XTL-<TU-ID>.com.mauromm.pulso`
+al firmar con tu cuenta gratuita de Apple, y ese es el que queda instalado. Usa siempre el que muestra la app.
 
 Los clientes de iOS no tienen secreto: no hay nada más que copiar.
 
@@ -70,8 +69,14 @@ GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.123-abc
   Pulso avisa, y basta con tocar **Conectar**. No se pierden ni se duplican movimientos.
 - **No es en tiempo real.** Sincroniza al abrir la app (máximo cada 10 minutos), al deslizar hacia abajo en
   Movimientos, con **Sincronizar ahora** y, cuando iOS lo decide, en segundo plano.
-- **Qué guarda:** monto, fecha y comercio o persona, más el identificador interno del correo para no importarlo dos
-  veces. Nunca el texto del correo. Los permisos quedan en el llavero del iPhone.
+- **Qué puede ver y qué lee.** El permiso de Google (`gmail.readonly`) cubre técnicamente **todo** tu buzón, sin poder
+  cambiar nada. Pulso solo busca correos de Nequi, revisa los encabezados de los que encuentra (remitente,
+  destinatario, asunto y verificación) y lee completos únicamente los de movimientos verificados de Nequi.
+- **Qué guarda:** monto, fecha, comercio o persona, tu dirección de Gmail y el identificador de cada correo (para no
+  importarlo dos veces). Nunca el texto del correo. Los permisos quedan en el llavero del iPhone.
+- **Por revisar.** Los movimientos dudosos (por ejemplo, un correo que no iba dirigido a tu cuenta) quedan en
+  **Inicio → Por revisar** para que los confirmes, edites o descartes.
+- **Correos que no se pudieron leer.** Si Nequi cambia un formato, la app te dice cuántos correos no entendió.
 - **Desconectar** (o **Borrar todos los datos**) borra el permiso del iPhone y le pide a Google que lo quite. Si
   estabas sin internet, quítalo también en <https://myaccount.google.com/permissions>.
 
@@ -84,4 +89,5 @@ GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.123-abc
 | *Error 400: redirect_uri_mismatch* o *invalid_client* | El ID no es de un cliente **iOS**, o está mal copiado. |
 | "La API de Gmail no está activada…" | Paso 2; espera unos minutos y reintenta. |
 | "Falta el permiso para leer correos…" | Conecta de nuevo y marca la casilla de Gmail. |
+| "…Google no confirmó…" al desconectar | Quita el acceso en <https://myaccount.google.com/permissions>. |
 | "No pudimos usar el llavero del iPhone." | Desbloquea el iPhone, reinstala con `xtool` y reintenta. |

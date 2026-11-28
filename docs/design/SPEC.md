@@ -159,7 +159,7 @@ Root: `TabView` with 4 tabs, each wrapping its own `NavigationStack` with `.navi
 
 Shared state patterns:
 - **Loading**: SwiftData fetches are local and fast; show nothing (no spinner) for < 300 ms, then `ProgressView()` centered. No skeletons.
-- **Error**: inline `ContentUnavailableView` with symbol `exclamationmark.triangle`, title "No pudimos cargar tus datos", description "Intenta de nuevo. Tus datos siguen guardados en este iPhone.", button "Reintentar". Save failures show an `.alert` (§5.4).
+- **Error**: inline `ContentUnavailableView` with symbol `exclamationmark.triangle`, title "No pudimos cargar tus datos", description "Intenta de nuevo. Tus datos siguen guardados en este iPhone.", button "Reintentar". If the store can't be opened the same view replaces the whole app (nothing is deleted) and the widget shows "Abre Pulso para ver tus datos". Save failures show an `.alert` (§5.4).
 - **Empty**: `EmptyState` component (§6) — always with one clear action.
 
 ### 4.1 Inicio
@@ -193,7 +193,7 @@ Top to bottom:
 
 5. Bottom inset 72 pt for the FAB.
 
-**"Por revisar" badge (Phase 2 placeholder).** Toolbar trailing button: `questionmark.circle` + count in a capsule (`needsReview` color, text `.caption.bold()`, e.g. "3"). In Phase 1 the count source returns 0 and **the button is hidden when the count is 0**. Wire the view, model property and VoiceOver label now: "Por revisar: 3 movimientos". Tapping (Phase 2) opens the review queue.
+**"Por revisar" badge (Phase 2 placeholder).** Toolbar trailing button: `questionmark.circle` + count in a capsule (`needsReview` color, text `.caption.bold()`, e.g. "3"). In Phase 1 the count source returns 0 and **the button is hidden when the count is 0**. Wire the view, model property and VoiceOver label now: "Por revisar: 3 movimientos". Tapping opens the review queue (Phase 2): section "Movimientos" lists every `needsReview` transaction (all of them already count in totals) with buttons "Confirmar" (one tap, undo toast "Movimiento confirmado"), "Editar" (opens the edit sheet; saving confirms) and "Descartar" (soft delete with undo); messages from Atajos follow in their own section. Empty: "Nada por revisar".
 
 States:
 - **Empty (no transactions ever)**: hero shows "$0" with caption "Gastado en noviembre"; below it, `EmptyState` card: symbol `sparkles`, title "Empieza registrando un gasto", message "Toca + para agregar tu primer movimiento. Pronto podrás registrarlos automáticamente desde los mensajes de tu banco.", button "Agregar gasto" (opens entry sheet). Hide cards 2–4.
@@ -323,7 +323,7 @@ States:
    - Row "Versión" · trailing "1.0 (12)" from `CFBundleShortVersionString` (`CFBundleVersion`). Long-press copies.
    - Row "Ver introducción" → re-presents onboarding.
 
-**Gmail screen** (Phase 2, ADR-0010): `Form`, inline title "Gmail (Nequi)". First section by state: disconnected → "Conectar con Google"; connected → "Cuenta", "Última sincronización" ("Nunca"), "Sincronizar ahora"; expired → "La conexión venció" + "Conectar de nuevo"; no client ID → "Estado · No configurado". Then "Desconectar" (destructive, dialog "¿Desconectar Gmail?") and "Qué lee y qué guarda". Results use toasts: "3 movimientos de Nequi importados", "No hay movimientos nuevos de Nequi", errors with the warning icon. Movimientos supports pull-to-refresh while connected.
+**Gmail screen** (Phase 2, ADR-0010): `Form`, inline title "Gmail (Nequi)". First section by state: disconnected → "Conectar con Google"; connected → "Cuenta", "Última sincronización" ("Nunca"), "Sincronizar ahora"; expired → "La conexión venció" + "Conectar de nuevo"; no client ID → "Estado · No configurado". Then "Desconectar" (destructive, dialog "¿Desconectar Gmail?") and "Qué lee y qué guarda". Results use toasts: "3 movimientos de Nequi importados", "No hay movimientos nuevos de Nequi", errors with the warning icon. "2 correos de Nequi no se pudieron leer" appears as a warning row (and toast) when a verified email could not be read. Movimientos supports pull-to-refresh while connected.
 
 **Categorías screen**: `List`, title "Categorías", toolbar "Agregar" (`plus`, VoiceOver "Agregar categoría"). Section "Visibles": rows icon(32) + name, `.onMove` reorder via the system `EditButton` in the toolbar leading position (its label localizes to "Editar" automatically). The custom order is the default order used by the chip row tie-breaker and pickers. Section "Ocultas" (only if any): same rows in secondary color with `eye.slash`. Footer: "Las categorías ocultas no aparecen al registrar movimientos, pero tus movimientos anteriores las conservan."
 - Tap row → **Category editor** (`Form`, title = category name):
@@ -339,7 +339,7 @@ States:
 **Privacy screen** ("Cómo protegemos tus datos"), plain scroll text, `body` style, headings `headline`:
 - "Tus datos se quedan en tu iPhone" — "Pulso guarda tus movimientos solo en este dispositivo. No necesitas cuenta y no se envían a ningún servidor nuestro."
 - "Sin acceso a tus mensajes" — "iOS no permite que las apps lean tus SMS. Más adelante podrás enviar a Pulso los mensajes de tu banco con Atajos, y solo esos."
-- "Gmail, solo si lo conectas" — "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie."
+- "Gmail, solo si lo conectas" — "El permiso de Google cubre técnicamente todo tu buzón, pero Pulso solo busca correos de Nequi, revisa sus encabezados y lee completos únicamente los de movimientos verificados. Solo guarda el monto, la fecha, el comercio o la persona, tu dirección de Gmail y el identificador de cada correo. El texto de los correos no se guarda ni se envía a nadie."
 - "Tú decides" — "Puedes borrar todos tus datos cuando quieras desde Ajustes."
 
 ### 4.6 Onboarding
@@ -394,7 +394,7 @@ All use `.confirmationDialog` (action sheet) unless noted.
 | Discard edits | ¿Descartar cambios? | — | "Descartar cambios" (destructive), "Seguir editando" |
 | Delete budget | ¿Eliminar el presupuesto de {categoría}? | Tus movimientos no se borran. | "Eliminar presupuesto" (destructive), "Cancelar" |
 | Delete custom category | ¿Eliminar {nombre}? | Sus movimientos pasarán a Otros. | "Eliminar categoría" (destructive), "Cancelar" |
-| Borrar todos los datos — step 1 | ¿Borrar todos los datos? | Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone. Esta acción no se puede deshacer. | "Continuar" (destructive), "Cancelar" |
+| Borrar todos los datos — step 1 | ¿Borrar todos los datos? | Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone, y se desconectará Gmail. Esta acción no se puede deshacer. | "Continuar" (destructive), "Cancelar" |
 | Borrar todos los datos — step 2 (`.alert` with `TextField`) | Confirma que quieres borrar todo | Escribe BORRAR para confirmar. | TextField placeholder "BORRAR"; "Borrar todo" (destructive, enabled only when text equals "BORRAR", case-insensitive, trimmed), "Cancelar" |
 | Save failed (`.alert`) | No se pudo guardar | Intenta de nuevo. Si el problema sigue, reinicia la app. | "OK" |
 
