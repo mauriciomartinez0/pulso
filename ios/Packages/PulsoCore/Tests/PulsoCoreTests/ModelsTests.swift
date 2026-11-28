@@ -83,7 +83,7 @@ struct ModelsTests {
 
     @Test func enumRawValuesAreStable() {
         #expect(TransactionKind.allCases.map(\.rawValue) == ["expense", "income"])
-        #expect(TransactionSource.allCases.map(\.rawValue) == ["manual", "message", "wallet", "share"])
+        #expect(TransactionSource.allCases.map(\.rawValue) == ["manual", "message", "wallet", "share", "email", "statement"])
         #expect(TransactionStatus.allCases.map(\.rawValue) == ["confirmed", "needsReview"])
     }
 

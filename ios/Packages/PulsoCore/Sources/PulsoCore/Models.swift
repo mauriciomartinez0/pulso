@@ -35,6 +35,8 @@ public enum TransactionSource: String, Sendable, Hashable, Codable, CaseIterable
     case message
     case wallet
     case share
+    case email
+    case statement
 }
 
 public enum TransactionStatus: String, Sendable, Hashable, Codable, CaseIterable {
@@ -60,6 +62,8 @@ public struct Transaction: Sendable, Hashable, Codable, Identifiable {
     public var cardLast4: String?
     /// Placeholder for the opt-in encrypted raw message (ADR assumptions #11). Encryption lives in the app.
     public var rawTextEncrypted: Data?
+    /// Stable ID in the source system (for example "gmail:<id>"), so nothing is imported twice.
+    public var externalID: String?
     public var createdAt: Date
     public var updatedAt: Date
 
@@ -75,6 +79,7 @@ public struct Transaction: Sendable, Hashable, Codable, Identifiable {
         status: TransactionStatus = .confirmed,
         cardLast4: String? = nil,
         rawTextEncrypted: Data? = nil,
+        externalID: String? = nil,
         createdAt: Date? = nil,
         updatedAt: Date? = nil
     ) {
@@ -89,6 +94,7 @@ public struct Transaction: Sendable, Hashable, Codable, Identifiable {
         self.status = status
         self.cardLast4 = cardLast4
         self.rawTextEncrypted = rawTextEncrypted
+        self.externalID = externalID
         self.createdAt = createdAt ?? date
         self.updatedAt = updatedAt ?? createdAt ?? date
     }
