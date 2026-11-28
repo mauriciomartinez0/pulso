@@ -1,0 +1,26 @@
+{
+  "id": "breb-sent-01",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "note": "Structure copied from a real Nequi email; every name, amount, date, time, reference, phone and address is invented.",
+  "input": {
+    "from": "notificaciones@nequi.com.co",
+    "subject": "¡Enviaste plata por Bre-B!",
+    "receivedAt": "2026-05-12T22:40:25Z",
+    "text": " NEQUI\n\n| |\n| ¡Realizaste un envío por Bre-B y todo salió bien! |\n| ¡Hola, ANA PEREZ PEREZ! |\n| Enviaste de manera exitosa 45.000 a la llave @tiendademo7 de TIENDA DEMO 7 el 12 de mayo de 2026 a las 5:40 p.m. Revisa el detalle en los movimientos de tu app o descarga el comprobante si lo necesitas. |\n| Recuerda que también puedes usar la llave que elegiste con Nequi para recibir plata de otros bancos de manera rápida y fácil 24/7. |\n| Si no fuiste tú, fue un error o tienes dudas, escríbenos al chat de nuestra página web: www.nequi.com.co[](https://tracking.example.invalid/x) en el botón de \"Ayuda\" o llama a la línea de atención: (+57) 300 600 0100 |\n| ¿Ya nos sigues en redes? ¡Siempre tenemos cosas nuevas! |"
+  },
+  "expected": {
+    "kind": "expense",
+    "amountMinor": 4500000,
+    "currency": "COP",
+    "counterparty": "TIENDA DEMO 7",
+    "merchant": "TIENDA DEMO 7",
+    "breBKey": "@tiendademo7",
+    "occurredAt": "2026-05-12T17:40:00-05:00",
+    "method": "breb",
+    "suggestedCategoryID": "default.transferencias",
+    "confidenceAtLeast": 0.9
+  },
+  "comment": "The recipient name follows 'de' after the key; the sentence ends with 'p.m.' then ' Revisa'."
+}

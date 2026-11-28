@@ -1,0 +1,14 @@
+{
+  "id": "ignore-terms-01",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "input": {
+    "from": "somos@notificaciones.nequi.com.co",
+    "subject": "Conoce los términos y condiciones de las experiencias embebidas en Nequi",
+    "receivedAt": "2026-11-01T12:00:00Z",
+    "text": "NEQUI\n| Te contamos sobre los nuevos términos y condiciones... |"
+  },
+  "expected": null,
+  "comment": "Marketing/legal: must return no transaction."
+}

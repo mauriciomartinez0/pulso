@@ -1,0 +1,24 @@
+{
+  "id": "breb-received-02",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "note": "Structure copied from a real Nequi email; every name, amount, date, time, reference, phone and address is invented.",
+  "input": {
+    "from": "notificaciones@nequi.com.co",
+    "subject": "¡Recibiste plata por Bre-B!",
+    "receivedAt": "2026-04-07T14:30:20Z",
+    "text": "NEQUI\n| ¡Recibiste plata por Bre-B! |\n| ¡Hola, ANA PEREZ! |\n| Recibiste 1.250.000 de EMPRESA DEMO SAS el 7 de abril de 2026 a las 9:30 a.m, desde el banco Bancolombia. Revisa el detalle en los movimientos de tu app o descarga el comprobante si lo necesitas. |\n| Si no fuiste tú, fue un error o tienes dudas, escríbenos al chat de nuestra página web: www.nequi.com.co[](https://tracking.example.invalid/x) en el botón de \"Ayuda\" o llama a la línea de atención: (+57) 300 600 0100 |\n| ¿Ya nos sigues en redes? ¡Siempre tenemos cosas nuevas! |"
+  },
+  "expected": {
+    "kind": "income",
+    "amountMinor": 125000000,
+    "currency": "COP",
+    "counterparty": "EMPRESA DEMO SAS",
+    "merchant": null,
+    "occurredAt": "2026-04-07T09:30:00-05:00",
+    "method": "breb",
+    "suggestedCategoryID": "default.transferencias",
+    "confidenceAtLeast": 0.9
+  }
+}

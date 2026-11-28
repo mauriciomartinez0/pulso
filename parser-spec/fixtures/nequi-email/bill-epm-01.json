@@ -1,0 +1,25 @@
+{
+  "id": "bill-epm-01",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "note": "Structure copied from a real Nequi email; every name, amount, date, time, reference, phone and address is invented.",
+  "input": {
+    "from": "somos@nequi.com.co",
+    "subject": ":) tu pago en EPM con Nequi fue exitoso.",
+    "receivedAt": "2026-02-10T16:20:30Z",
+    "text": " NEQUI\n\n| |\n| Listo tu pago en Empresas Públicas de Medellín |\n| Pagaste con Nequi tu factura por $98.450. |\n| Estado: Exitoso |\n| Comprobante de Pago |\n| Empresas Públicas de Medellín |\n| Número de contrato: 1111111 |\n| Número de referente: 222222222222 |\n| Valor: $98.450 |\n| Dirección: MUNICIPIO DEMO - VEREDA EJEMPLO |\n| Fecha del pago: 10/Feb/2026 |\n| Si no fuiste tú, es un error o tienes dudas, escríbenos a nuestro chat www.nequi.com.co[](https://tracking.example.invalid/x) Estamos por aquí todos los días de 8 a.m. a 10 p.m. |"
+  },
+  "expected": {
+    "kind": "expense",
+    "amountMinor": 9845000,
+    "currency": "COP",
+    "merchant": "Empresas Públicas de Medellín",
+    "occurredAt": "2026-02-10T11:20:30-05:00",
+    "occurredAtSource": "receivedAt",
+    "method": "bill",
+    "suggestedCategoryID": "default.servicios",
+    "confidenceAtLeast": 0.9
+  },
+  "comment": "Only a date in the body: take the time from the email's receivedAt. Never store contract/reference/address."
+}

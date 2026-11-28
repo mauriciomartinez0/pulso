@@ -1,0 +1,14 @@
+{
+  "id": "ignore-card-attempt-01",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "input": {
+    "from": "seguridad_tarjetanequi@nequi.com.co",
+    "subject": "Confirma un intento de compra con tu Tarjeta Nequi",
+    "receivedAt": "2026-11-01T12:00:00Z",
+    "text": "NEQUI\n| Detectamos un intento de compra por $10.000 en COMERCIO DEMO. ¿Fuiste tú? |"
+  },
+  "expected": null,
+  "comment": "A purchase attempt is not a confirmed movement: no transaction (amount present but status unknown)."
+}

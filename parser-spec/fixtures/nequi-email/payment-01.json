@@ -1,0 +1,24 @@
+{
+  "id": "payment-01",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "note": "Structure copied from a real Nequi email; every name, amount, date, time, reference, phone and address is invented.",
+  "input": {
+    "from": "somos@nequi.com.co",
+    "subject": "¡Pago exitoso!",
+    "receivedAt": "2026-08-22T23:25:10Z",
+    "text": "NEQUI\n\n| |\n| ¡Pago exitoso! |\n| Hiciste un pago en CINES DEMO SAS por $28.700 Fecha: El 22 de agosto de 2026 Hora: 6:25 p. m. CUS: 123456789 Puedes ingresar a tu app Nequi en la opción de Movimientos y revisar el detalle de este pago. |\n| Si no fuiste tú, fue un error o tienes dudas, escríbenos al chat de nuestra página web: www.nequi.com.co[](http://www.nequi.com.co) en el botón de 'Ayuda' o llama a la línea de atención (+57) 300 600 0100[](+573006000100) |"
+  },
+  "expected": {
+    "kind": "expense",
+    "amountMinor": 2870000,
+    "currency": "COP",
+    "merchant": "CINES DEMO SAS",
+    "occurredAt": "2026-08-22T18:25:00-05:00",
+    "method": "pse",
+    "suggestedCategoryID": null,
+    "confidenceAtLeast": 0.9
+  },
+  "comment": "Time written 'p. m.' with spaces. CUS is a PSE reference: never store it. Category comes from merchant rules, not fixed."
+}

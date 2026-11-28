@@ -1,0 +1,14 @@
+{
+  "id": "ignore-spoof-01",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "input": {
+    "from": "notificaciones@nequi-co.example.invalid",
+    "subject": "¡Recibiste plata por Bre-B!",
+    "receivedAt": "2026-11-01T12:00:00Z",
+    "text": "NEQUI\n| Recibiste 5.000.000 de Alguien el 1 de noviembre de 2026 a las 7:00 a.m, desde el banco Demo. |"
+  },
+  "expected": null,
+  "comment": "Sender domain is not nequi.com.co or a subdomain: reject (spoofing)."
+}

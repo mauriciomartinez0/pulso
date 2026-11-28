@@ -1,0 +1,14 @@
+{
+  "id": "ignore-login-code-01",
+  "channel": "email",
+  "bank": "nequi",
+  "synthetic": true,
+  "input": {
+    "from": "seguridad@nequi.com.co",
+    "subject": "Código para ingresar a tu Nequi",
+    "receivedAt": "2026-11-01T12:00:00Z",
+    "text": "NEQUI\n| Tu código es 000000 |"
+  },
+  "expected": null,
+  "comment": "Security code: no transaction, and the parser must not keep or log the code."
+}
