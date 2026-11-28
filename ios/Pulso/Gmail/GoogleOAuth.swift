@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import PulsoCore
 import Security
 
 /// The "iOS" OAuth client created by the user in their own Google Cloud project (docs/GMAIL-SETUP.md).
@@ -135,9 +136,16 @@ enum GoogleOAuth {
         ])
     }
 
-    /// Best effort: the local copy is already gone when this is called.
-    static func revoke(_ token: String) async {
-        _ = try? await GmailHTTP.send(formRequest(revokeEndpoint, ["token": token]))
+    /// True when Google confirms the token no longer works.
+    @discardableResult
+    static func revoke(_ token: String) async -> Bool {
+        guard let (data, response) = try? await GmailHTTP.send(formRequest(revokeEndpoint, ["token": token])) else {
+            return false
+        }
+        if response.statusCode == 200 { return true }
+        // Already expired or revoked.
+        struct Failure: Decodable { let error: String }
+        return (try? JSONDecoder().decode(Failure.self, from: data))?.error == "invalid_token"
     }
 
     private static func token(_ fields: [String: String]) async throws -> TokenResponse {
@@ -189,11 +197,30 @@ enum GmailHTTP {
         return URLSession(configuration: configuration)
     }()
 
+    /// Throws `.tooLarge` as soon as a response exceeds `GmailAPI.maxResponseBytes`.
     static func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let limit = GmailAPI.maxResponseBytes
         do {
-            let (data, response) = try await session.data(for: request)
-            guard let http = response as? HTTPURLResponse else { throw GmailError.invalidResponse }
-            return (data, http)
+            let (bytes, response) = try await session.bytes(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                bytes.task.cancel()
+                throw GmailError.invalidResponse
+            }
+            guard http.expectedContentLength <= Int64(limit) else {
+                bytes.task.cancel()
+                throw GmailError.tooLarge
+            }
+            // The announced length can be missing or wrong (compression), so count what arrives.
+            var buffer: [UInt8] = []
+            buffer.reserveCapacity(max(0, Int(http.expectedContentLength)))
+            for try await byte in bytes {
+                guard buffer.count < limit else {
+                    bytes.task.cancel()
+                    throw GmailError.tooLarge
+                }
+                buffer.append(byte)
+            }
+            return (Data(buffer), http)
         } catch let error as URLError {
             switch error.code {
             case .cancelled: throw CancellationError()

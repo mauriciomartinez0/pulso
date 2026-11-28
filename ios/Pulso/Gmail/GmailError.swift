@@ -17,7 +17,13 @@ enum GmailError: Error, Equatable {
     case apiDisabled
     case invalidResponse
     case notFound
+    /// The response is bigger than any Nequi email.
+    case tooLarge
     case keychain
+    /// Disconnected, but the Keychain did not delete the tokens.
+    case tokenNotDeleted
+    /// Disconnected here, but Google did not confirm the revocation.
+    case notRevoked
     case storage
 
     var message: String {
@@ -29,9 +35,11 @@ enum GmailError: Error, Equatable {
         case .sessionExpired: String(localized: "La conexión con Gmail venció. Conéctala de nuevo.")
         case .offline: String(localized: "Sin conexión a internet. Intenta más tarde.")
         case .rateLimited: String(localized: "Google recibió demasiadas solicitudes. Intenta en unos minutos.")
-        case .server, .invalidResponse, .notFound: String(localized: "Gmail no respondió bien. Intenta más tarde.")
+        case .server, .invalidResponse, .notFound, .tooLarge: String(localized: "Gmail no respondió bien. Intenta más tarde.")
         case .apiDisabled: String(localized: "La API de Gmail no está activada en tu proyecto de Google Cloud.")
         case .keychain: String(localized: "No pudimos usar el llavero del iPhone.")
+        case .tokenNotDeleted: String(localized: "El permiso de Gmail no se pudo borrar del llavero de este iPhone. Pulso lo intentará al abrirse de nuevo. Quita también el acceso en myaccount.google.com/permissions.")
+        case .notRevoked: String(localized: "Gmail se desconectó de este iPhone, pero Google no confirmó. Quita el acceso en myaccount.google.com/permissions.")
         case .storage: String(localized: "No se pudieron guardar los movimientos.")
         }
     }

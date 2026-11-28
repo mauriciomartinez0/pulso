@@ -29,8 +29,12 @@ enum GmailKeychain {
         switch SecItemCopyMatching(search as CFDictionary, &result) {
         case errSecSuccess:
             guard let data = result as? Data else { throw GmailError.keychain }
-            // An unreadable item is useless: behave as disconnected.
-            return try? JSONDecoder().decode(GmailCredentials.self, from: data)
+            guard let credentials = try? JSONDecoder().decode(GmailCredentials.self, from: data) else {
+                // An unreadable item is useless and must not stay behind.
+                try delete()
+                return nil
+            }
+            return credentials
         case errSecItemNotFound:
             return nil
         default:
@@ -89,17 +93,31 @@ actor GmailSession {
         isLoaded = true
     }
 
-    /// Deletes the local tokens and returns the one to revoke at Google, if any.
-    func clear() throws -> String? {
+    /// Forgets the tokens and deletes them from the Keychain. Returns the one to revoke at Google, if
+    /// any, and whether the Keychain deleted its copy.
+    func clear() -> (token: String?, isDeleted: Bool) {
         generation += 1
         refreshTask?.task.cancel()
         refreshTask = nil
         let stored = (try? current()) ?? nil
-        try GmailKeychain.delete()
+        let isDeleted = (try? GmailKeychain.delete()) != nil
         credentials = nil
         isLoaded = true
-        guard let token = stored?.refreshToken ?? stored?.accessToken, !token.isEmpty else { return nil }
-        return token
+        guard let token = stored?.refreshToken ?? stored?.accessToken, !token.isEmpty else {
+            return (nil, isDeleted)
+        }
+        return (token, isDeleted)
+    }
+
+    /// Google keeps rejecting this token even after refreshing it: the user must sign in again.
+    func expire(rejected accessToken: String) throws {
+        guard var expired = try current(), expired.accessToken == accessToken else { return }
+        generation += 1
+        refreshTask = nil
+        expired.accessToken = ""
+        expired.refreshToken = nil
+        credentials = expired
+        try GmailKeychain.write(expired)
     }
 
     /// A valid access token, refreshed when it is about to expire or is `rejected` (401).

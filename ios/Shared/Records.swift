@@ -173,16 +173,60 @@ final class PendingMessage {
     }
 }
 
+/// Emails that need attention. Message IDs only, no content.
+struct SyncIssues: Codable {
+    struct Failure: Codable {
+        var attempts: Int
+        var since: Date
+    }
+
+    /// External IDs of verified movement emails that could not be read.
+    var unreadable: [String] = []
+    /// Gmail IDs whose download failed, to try again.
+    var failing: [String: Failure] = [:]
+}
+
 /// Progress of an import source. It exists only while that source is connected.
 @Model
 final class SyncStateRecord {
     @Attribute(.unique) var id: String
-    /// Emails received before this instant were already read.
+    /// Address of the connected account, lowercase.
+    var account: String?
+    /// `NequiEmailParser.version` that read the emails so far.
+    var parserVersion: Int?
+    /// Received date of the newest email read. All the ones before it were read too.
     var cursor: Date?
+    /// Like `cursor`, while a run is unfinished: the next one continues exactly here.
+    var resumePoint: Date?
     var lastSyncAt: Date?
+    private var issuesData: Data?
 
     init(id: String) {
         self.id = id
+    }
+
+    var issues: SyncIssues {
+        get { issuesData.flatMap { try? JSONDecoder().decode(SyncIssues.self, from: $0) } ?? SyncIssues() }
+        set { issuesData = try? JSONEncoder().encode(newValue) }
+    }
+
+    /// Another account starts from scratch; a newer parser reads the recent emails again (external
+    /// IDs keep the ones already stored from repeating).
+    func prepare(account newAccount: String, parserVersion newVersion: Int) {
+        let newAccount = newAccount.lowercased()
+        if account != newAccount {
+            cursor = nil
+            resumePoint = nil
+            lastSyncAt = nil
+            issues = SyncIssues()
+            account = newAccount
+        }
+        if parserVersion != newVersion {
+            cursor = nil
+            resumePoint = nil
+            issues.unreadable = []
+            parserVersion = newVersion
+        }
     }
 
     private static let gmailID = "gmail"
@@ -204,6 +248,11 @@ final class SyncStateRecord {
 enum RecordQueries {
     static var activeTransactions: Predicate<TransactionRecord> {
         #Predicate<TransactionRecord> { $0.deletedAt == nil }
+    }
+
+    static var transactionsToReview: Predicate<TransactionRecord> {
+        let needsReview = TransactionStatus.needsReview.rawValue
+        return #Predicate<TransactionRecord> { $0.deletedAt == nil && $0.statusRaw == needsReview }
     }
 
     static var activeBudgets: Predicate<BudgetRecord> {
