@@ -31,6 +31,7 @@ enum SharedStore {
             CategoryRecord.self,
             BudgetRecord.self,
             PendingMessage.self,
+            SyncStateRecord.self,
         ])
         let configuration: ModelConfiguration
         if let groupIdentifier, usesAppGroup {
@@ -91,6 +92,7 @@ enum SharedStore {
         try context.delete(model: TransactionRecord.self)
         try context.delete(model: BudgetRecord.self)
         try context.delete(model: PendingMessage.self)
+        try context.delete(model: SyncStateRecord.self)
         try context.delete(model: CategoryRecord.self)
         try context.save()
 

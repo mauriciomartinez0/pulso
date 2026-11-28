@@ -24,6 +24,8 @@ final class TransactionRecord {
     var statusRaw: String
     var cardLast4: String?
     var rawTextEncrypted: Data?
+    /// ID of the email (or statement row) it came from; never imported twice.
+    var externalID: String?
     var createdAt: Date
     var updatedAt: Date
     /// Soft delete (undo toast, future sync tombstones). Deleted records are hidden from every query.
@@ -42,6 +44,7 @@ final class TransactionRecord {
         statusRaw = t.status.rawValue
         cardLast4 = t.cardLast4
         rawTextEncrypted = t.rawTextEncrypted
+        externalID = t.externalID
         createdAt = t.createdAt
         updatedAt = t.updatedAt
         deletedAt = nil
@@ -60,6 +63,7 @@ final class TransactionRecord {
             status: TransactionStatus(rawValue: statusRaw) ?? .confirmed,
             cardLast4: cardLast4,
             rawTextEncrypted: rawTextEncrypted,
+            externalID: externalID,
             createdAt: createdAt,
             updatedAt: updatedAt
         )
@@ -166,6 +170,32 @@ final class PendingMessage {
         self.id = id
         self.receivedAt = receivedAt
         self.sender = sender
+    }
+}
+
+/// Progress of an import source. It exists only while that source is connected.
+@Model
+final class SyncStateRecord {
+    @Attribute(.unique) var id: String
+    /// Emails received before this instant were already read.
+    var cursor: Date?
+    var lastSyncAt: Date?
+
+    init(id: String) {
+        self.id = id
+    }
+
+    private static let gmailID = "gmail"
+
+    static func gmail(in context: ModelContext) throws -> SyncStateRecord? {
+        let id = gmailID
+        return try context.fetch(FetchDescriptor<SyncStateRecord>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    static func insertGmail(in context: ModelContext) -> SyncStateRecord {
+        let record = SyncStateRecord(id: gmailID)
+        context.insert(record)
+        return record
     }
 }
 

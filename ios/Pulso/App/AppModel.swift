@@ -23,6 +23,8 @@ final class AppModel {
     var container: ModelContainer = SharedStore.container
     var isEntryPresented = false
     var isOnboardingPresented = false
+    /// Ajustes → Conexiones → Gmail, when opened from elsewhere (onboarding).
+    var isGmailScreenPresented = false
     var saveFailed = false
     var haptic: HapticEvent?
     /// Movimientos filter; lives here so Inicio can open Movimientos pre-filtered.
@@ -35,6 +37,11 @@ final class AppModel {
     func showTransactions(categoryID: CategoryID?) {
         transactionsFilter = TransactionFilter(month: Month(containing: .now), categoryID: categoryID)
         selectedTab = .transactions
+    }
+
+    func showGmailConnection() {
+        selectedTab = .settings
+        isGmailScreenPresented = true
     }
 
     /// `pulso://nuevo` opens the entry sheet; `pulso://inicio` shows Inicio.
@@ -146,6 +153,7 @@ enum StoreActions {
         copy.status = .confirmed
         copy.cardLast4 = nil
         copy.rawTextEncrypted = nil
+        copy.externalID = nil
         copy.createdAt = now
         copy.updatedAt = now
         let duplicate = TransactionRecord(copy)
@@ -184,8 +192,10 @@ enum StoreActions {
     }
 
     /// "Borrar todos los datos": deletes the store files and switches the UI to a fresh store
-    /// with the default categories (see `SharedStore.eraseAllData`).
-    static func eraseAll(app: AppModel) throws {
+    /// with the default categories (see `SharedStore.eraseAllData`). Gmail is disconnected first, so
+    /// no sync can write into the new store.
+    static func eraseAll(app: AppModel) async throws {
+        try await GmailController.shared.disconnect()
         app.container = try SharedStore.eraseAllData()
         WidgetCenter.shared.reloadAllTimelines()
     }
