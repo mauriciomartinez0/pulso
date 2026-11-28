@@ -177,6 +177,17 @@
         }
       }
     },
+    "Avisa a Pulso que llegó un mensaje del banco para revisarlo después.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisa a Pulso que llegó un mensaje del banco para revisarlo después."
+          }
+        }
+      }
+    },
     "Aún no hay movimientos": {
       "extractionState": "manual",
       "localizations": {
@@ -877,17 +888,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "General"
-          }
-        }
-      }
-    },
-    "Guarda en Pulso el texto de un mensaje del banco.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guarda en Pulso el texto de un mensaje del banco."
           }
         }
       }
