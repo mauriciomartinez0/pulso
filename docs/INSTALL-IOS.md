@@ -1,0 +1,74 @@
+# Instalar Pulso en el iPhone (desde Linux)
+
+La app se compila en GitHub Actions (macOS + Xcode) y se instala desde Linux con
+[xtool](https://github.com/xtool-org/xtool), que la firma con tu cuenta gratuita de Apple (ver ADR-0002).
+
+## Requisitos
+
+- `gh` autenticado y `xtool` con sesión iniciada (`xtool auth`).
+- iPhone conectado por USB, desbloqueado y con "Confiar en este computador" aceptado.
+- Modo de desarrollador activado en el iPhone (Ajustes → Privacidad y seguridad → Modo de desarrollador).
+
+## 1. Descargar el IPA del último build verde
+
+```bash
+cd ~/projects/Pulso
+gh run list --workflow ios.yml --branch main --status success -L 1   # anota el ID
+rm -f Pulso.ipa
+gh run download <ID> -n Pulso-ipa      # deja Pulso.ipa en la carpeta actual
+```
+
+Sin `<ID>`, `gh run download -n Pulso-ipa` te deja elegir el run de forma interactiva.
+
+## 2. Instalar
+
+```bash
+xtool install Pulso.ipa
+```
+
+xtool cambia los identificadores a `XTL-<id>.com.mauromm.pulso` (y el App Group a
+`group.XTL-<id>.com.mauromm.pulso`); la app lo deriva sola en tiempo de ejecución (ADR-0005).
+Con la cuenta gratuita la instalación vence a los **7 días**: repite `xtool install` para renovarla.
+
+## 3. Confiar en el perfil de desarrollador
+
+La primera vez iOS no deja abrir la app:
+Ajustes → General → VPN y gestión de dispositivos → (tu Apple ID) → **Confiar**.
+
+## 4. Comprobar el App Group
+
+Abre Pulso. En la sección **Diagnóstico** debe aparecer:
+
+- **App Group**: `group.XTL-<id>.com.mauromm.pulso`
+- **Contenedor compartido**: **Disponible** (en verde). Si dice "No disponible", el App Group no quedó
+  en la firma; avísame con una captura.
+
+Toca **+ (Agregar prueba)** y luego añade el widget **Pulso → Movimientos** a la pantalla de inicio:
+debe mostrar el mismo número de movimientos que la app.
+
+## 5. Probar la automatización de Mensajes
+
+1. Abre **Atajos** → pestaña **Automatización** → **+** (Nueva automatización).
+2. Elige **Mensaje**.
+3. En **El mensaje contiene**, escribe `compra`. (Opcional: en **Remitente**, el número del banco.)
+4. Marca **Ejecutar inmediatamente** (y desactiva "Notificar al ejecutar" si quieres) → **Siguiente**.
+5. **Nueva automatización en blanco** → **Agregar acción** → busca **Pulso** →
+   **Registrar movimiento de Pulso**.
+6. Toca el campo **Texto del mensaje** y elige la variable **Entrada del atajo**
+   (Shortcut Input; si aparece "Mensaje", usa su propiedad **Contenido**).
+7. Guarda.
+
+Prueba: pide a alguien (o envíate desde otro dispositivo) un SMS/iMessage que contenga la palabra
+`compra`, por ejemplo `Bancolombia: compra por $45.900 en EXITO`. Sin abrir la app:
+
+- Debe aparecer el aviso de Atajos con **"Registrado: Bancolombia: compra por $45.900 en EXITO"**.
+- Al abrir Pulso, el mensaje está en la lista y el widget sube en 1.
+
+También puedes probar la acción a mano: Atajos → nuevo atajo → acción **Registrar movimiento de Pulso**
+con un texto fijo → ▶︎.
+
+## Problemas comunes
+
+- **La acción no aparece en Atajos**: abre Pulso una vez y espera unos segundos; si sigue sin aparecer,
+  reinicia el iPhone. El build de CI verifica que `Metadata.appintents` esté dentro de la app.
+- **Límite de apps**: la cuenta gratuita permite 3 App IDs activos; Pulso usa 2 (app + widget).
