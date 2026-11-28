@@ -25,6 +25,7 @@ Swift 6 language mode; every public type is a `Sendable` value type. Nothing her
 | `Dedupe`, `DedupeFingerprint` | Merchant normalization and `isLikelyDuplicate(_:of:)` with a ±10 min window (ADR-0006, ADR-0009). |
 | `ManualEntryDraft`, `ManualEntryError` | Manual entry validation; errors carry a String Catalog key and an es-CO default message. |
 | `AppGroup` | App Group identifier derivation (ADR-0005). |
+| `MessageIntake` | Limits for Shortcuts messages before the parser: 200 pending max, 5 s same-sender debounce, 1 KB text bound. |
 | `AmountInput` | Keypad state (§2.4 of the design spec): whole pesos, "," for cents, digit and `maxAmount` caps, live `displayString`. |
 | `MoneyFormatter.spokenString` / `widgetString` | VoiceOver form ("45.900 pesos con 50 centavos", never "$") and the widget's standard-or-compact choice. |
 | `SpanishDates` | Deterministic es-CO labels: "Hoy", "Ayer", "Lunes 24 de noviembre", "2:15 p. m.", "Noviembre 2026". |
