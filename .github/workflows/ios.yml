@@ -40,6 +40,24 @@ jobs:
       - name: Test PulsoCore
         run: swift test --package-path Packages/PulsoCore
 
+      - name: Write Google OAuth configuration
+        env:
+          GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
+        run: |
+          rm -f Config/Google.xcconfig
+          if [ -z "$GOOGLE_IOS_CLIENT_ID" ]; then
+            echo "::notice::GOOGLE_IOS_CLIENT_ID is not set; the Gmail connection will show as not configured"
+            exit 0
+          fi
+          if ! [[ "$GOOGLE_IOS_CLIENT_ID" =~ ^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$ ]]; then
+            echo "::error::GOOGLE_IOS_CLIENT_ID must look like 123-abc.apps.googleusercontent.com"
+            exit 1
+          fi
+          {
+            echo "GOOGLE_IOS_CLIENT_ID = $GOOGLE_IOS_CLIENT_ID"
+            echo "GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID%.apps.googleusercontent.com}"
+          } > Config/Google.xcconfig
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -61,6 +79,8 @@ jobs:
             build
 
       - name: Verify bundle contents
+        env:
+          GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
         run: |
           APP="$DERIVED_DATA/Build/Products/Release-iphoneos/Pulso.app"
           test -d "$APP" || { echo "::error::Pulso.app not found"; exit 1; }
@@ -71,6 +91,18 @@ jobs:
           test -f "$APP/PrivacyInfo.xcprivacy" || { echo "::error::PrivacyInfo.xcprivacy missing"; exit 1; }
           plutil -lint "$APP/PrivacyInfo.xcprivacy"
           /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$APP/Info.plist"
+          PLIST="$APP/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :BGTaskSchedulerPermittedIdentifiers:0' "$PLIST")" = com.mauromm.pulso.gmail-refresh \
+            || { echo "::error::Background task identifier missing"; exit 1; }
+          test "$(/usr/libexec/PlistBuddy -c 'Print :UIBackgroundModes:0' "$PLIST")" = fetch \
+            || { echo "::error::Background fetch mode missing"; exit 1; }
+          test "$(/usr/libexec/PlistBuddy -c 'Print :GoogleClientID' "$PLIST")" = "$GOOGLE_IOS_CLIENT_ID" \
+            || { echo "::error::GoogleClientID does not match GOOGLE_IOS_CLIENT_ID"; exit 1; }
+          if [ -n "$GOOGLE_IOS_CLIENT_ID" ]; then
+            SCHEME="com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID%.apps.googleusercontent.com}"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$PLIST" | grep -qF "$SCHEME" \
+              || { echo "::error::Google callback scheme missing"; exit 1; }
+          fi
           ls -la "$APP" "$APP/Metadata.appintents" "$APP/PlugIns"
 
       - name: Install ldid
