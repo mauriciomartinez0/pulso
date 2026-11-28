@@ -6,7 +6,7 @@ private struct Fixture: Decodable, Sendable, CustomTestStringConvertible {
     struct Input: Decodable { let from, subject, receivedAt, text: String }
     struct Expected: Decodable {
         let kind: String, amountMinor: Int64, occurredAt: String, method: String, confidenceAtLeast: Double
-        let counterparty, merchant, breBKey, suggestedCategoryID: String?
+        let counterparty, merchant, suggestedCategoryID: String?
     }
     let id: String
     let input: Input
@@ -48,7 +48,6 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
         #expect(m.amount.minorUnits == e.amountMinor)
         #expect(m.counterparty == e.counterparty)
         #expect(m.merchant == e.merchant)
-        #expect(m.breBKey == e.breBKey)
         #expect(m.method.rawValue == e.method)
         #expect(m.suggestedCategoryID?.rawValue == e.suggestedCategoryID)
         #expect(m.occurredAt == instant(e.occurredAt))
@@ -74,7 +73,19 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
         "mx.google.com; dkim=fail header.i=@nequi.com.co",
         "mx.google.com; dkim=none; spf=pass",
         "mx.google.com; dkim=pass header.i=@evil.com",
-        "mx.google.com; dkim=pass header.i=@nequi.com.co.evil.com",
+        "mx.google.com; dkim=pass header.i=@nequi.com.co.evil.com; dmarc=pass header.from=nequi.com.co",
+        "mx.google.com; dkim=pass header.i=@nequi.com.co",
+        "mx.google.com; dkim=pass header.i=@nequi.com.co; dmarc=fail header.from=nequi.com.co",
+        "mx.google.com; dkim=pass header.i=@nequi.com.co; dmarc=pass header.from=evil.com",
+        "mx.google.com; dkim=pass header.i=@nequi.com.co; dmarc=pass header.from=nequi.com.co; dmarc=fail header.from=nequi.com.co",
+        "mx.google.com; dkim=pass header.i=@nequi.com.co header.i=@evil.com; dmarc=pass header.from=nequi.com.co",
+        "mx.google.com; dkim=pass header.d=nequi.com.co(.evil.com; dmarc=pass header.from=nequi.com.co",
+        "mx.google.com; dkim=pass header.d=nequi.com.co().evil.com; dmarc=pass header.from=nequi.com.co)",
+        #"mx.google.com; spf=pass (x "a; dkim=pass header.i=@nequi.com.co "@evil.com); dmarc=pass header.from=nequi.com.co"#,
+        #"mx.google.com; spf=pass smtp.mailfrom="a; dkim=pass header.i=@nequi.com.co "@evil.com; dmarc=pass header.from=nequi.com.co"#,
+        #"mx.google.com; dkim=pass header.i="a@b header.i=@nequi.com.co "@evil.com; dmarc=pass header.from=nequi.com.co"#,
+        #"mx.google.com; dkim=pass header.i=@evil.com reason="x header.i=@nequi.com.co y"; dmarc=pass header.from=nequi.com.co"#,
+        #"mx.google.com; dkim=pass header.i=@nequi.com.co; x="\""; dmarc=pass header.from=nequi.com.co"#,
         "mx.google.com; dkim=pass header.i=@evil.com (header.i=@nequi.com.co)",
         "mx.google.com; spf=pass (; dkim=pass header.i=@nequi.com.co ;) smtp.mailfrom=evil.com",
         "mx.evil.com; dkim=pass header.i=@nequi.com.co",
@@ -89,8 +100,64 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
     }
 
     @Test func acceptsSecondSignatureFoldedAndHeaderD() {
-        let folded = "mx.google.com;\r\n       dkim=pass header.i=@amazonses.com header.s=x;\r\n       dkim=pass header.d=nequi.com.co header.s=y"
+        let folded = "mx.google.com;\r\n       dkim=pass header.i=@amazonses.com header.s=x;\r\n       dkim=pass header.d=nequi.com.co header.s=y; dmarc=pass (p=REJECT) header.from=nequi.com.co"
         #expect(NequiEmailParser.isTrustedSender(from: "a@nequi.com.co", authenticationResults: folded))
+    }
+}
+
+@Suite("Nequi recipient and hostile content") struct NequiHostileTests {
+    /// Real Nequi Bre-B headers quote smtp.mailfrom.
+    @Test func acceptsQuotedMailFrom() {
+        let header = #"mx.google.com; dkim=pass header.i=@notificaciones.nequi.com.co header.s=smtp1 header.b=x; spf=pass (google.com: domain of b-ana=gmail.com@notificaciones.nequi.com.co designates 192.0.2.1 as permitted sender) smtp.mailfrom="b-ana=gmail.com@notificaciones.nequi.com.co"; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=nequi.com.co"#
+        #expect(NequiEmailParser.isTrustedSender(from: "notificaciones@nequi.com.co", authenticationResults: header))
+    }
+
+    @Test func recipient() {
+        #expect(NequiEmailParser.isAddressed(to: "Ana <A.na+x@Gmail.com>", account: "ana@gmail.com"))
+        #expect(!NequiEmailParser.isAddressed(to: "otra@gmail.com", account: "ana@gmail.com"))
+        #expect(!NequiEmailParser.isAddressed(to: "ana@gmail.com, otra@gmail.com", account: "ana@gmail.com"))
+        #expect(!NequiEmailParser.isAddressed(to: "a.na@empresa.co", account: "ana@empresa.co"))
+        #expect(!NequiEmailParser.isAddressed(to: nil, account: "ana@gmail.com"))
+    }
+
+    @Test func fakeDateInPayerName() throws {
+        let text = "Recibiste 1.000 de Ana el 21 de agosto de 2026 a las 1:00 pm el 22 de agosto de 2026 a las 6:25 p.m, desde el banco X."
+        let m = try #require(NequiEmailParser.parse(email("¡Recibiste plata por Bre-B!", text)))
+        #expect(m.occurredAt == bogota(2026, 8, 22, 18, 25))
+        #expect(m.confidence < 0.8)
+    }
+
+    @Test func fakeAmountInMerchant() throws {
+        let text = "Hiciste un pago en TIENDA por $1.000 Fecha: 22 de agosto de 2026 Hora: 6:00 pm por $900.000 Fecha: El 22 de agosto de 2026 Hora: 6:25 p. m. CUS: 1"
+        let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", text)))
+        #expect(m.amount == cop(900_000))
+        #expect(m.confidence < 0.8)
+    }
+
+    @Test func subjects() {
+        #expect(NequiEmailParser.isMovementSubject("¡Enviaste plata por Bre-B!"))
+        #expect(!NequiEmailParser.isMovementSubject("Código para ingresar a tu Nequi"))
+    }
+
+    @Test(arguments: ["<", "<!--", "<style>", "<head><", "</", "<a ", "&", "[", "[](", "<!"])
+    func hostileHTMLIsLinear(_ unit: String) {
+        let html = String(repeating: unit, count: 256 * 1024 / unit.count)
+        let time = ContinuousClock().measure { _ = EmailText.plainText(fromHTML: html) }
+        #expect(time < .seconds(5), "debug build; quadratic scanning takes minutes")
+    }
+
+    @Test func oneHugeCharacterIsBounded() {
+        let text = "a" + String(repeating: "\u{301}", count: 400_000)
+        #expect(EmailText.normalize(text).unicodeScalars.count <= EmailText.maxTextLength)
+    }
+
+    @Test func bidiControlsAreRemoved() { #expect(EmailText.normalize("a\u{202E}b") == "ab") }
+
+    @Test func headerIsNotHead() { #expect(EmailText.plainText(fromHTML: "<header>a</header><HEAD>x</HEAD>b 1 < 2") == "a b 1 < 2") }
+
+    @Test func duplicateFromIsRejected() {
+        let json = #"{"id":"m","internalDate":"1","payload":{"headers":[{"name":"From","value":"a@nequi.com.co"},{"name":"from","value":"b@evil.com"}]}}"#
+        #expect(throws: GmailAPI.DecodingFailure.invalidMessage) { try GmailAPI.envelope(fromMessageJSON: Data(json.utf8)) }
     }
 }
 
@@ -115,22 +182,22 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
     }
 
     @Test func crlfAndCents() throws {
-        let m = try #require(NequiEmailParser.parse(email("¡PAGO EXITOSO!", "Hiciste un pago en X\r\npor $1.000,50\r\nFecha: El 22 de agosto de 2026\r\nHora: 6:25 p.m")))
+        let m = try #require(NequiEmailParser.parse(email("¡PAGO EXITOSO!", "Hiciste un pago en X\r\npor $1.000,50\r\nFecha: El 22 de agosto de 2026\r\nHora: 6:25 p.m CUS: 1")))
         #expect(m.amount.minorUnits == 100_050)
     }
 
     @Test(arguments: ["0", "1.00", "99.999.999.999.999.999.999"])
     func badAmounts(_ amount: String) {
-        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $\(amount) Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $\(amount) Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m CUS: 1")) == nil)
     }
 
     @Test(arguments: ["31 de febrero de 2026", "10 de foo de 2026", "0 de mayo de 2026"])
     func badDates(_ date: String) {
-        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El \(date) Hora: 6:25 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El \(date) Hora: 6:25 p.m CUS: 1")) == nil)
     }
 
     @Test func oldDateNeedsReview() throws {
-        let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El 1 de enero de 2026 Hora: 6:25 p.m")))
+        let m = try #require(NequiEmailParser.parse(email("¡Pago exitoso!", "Hiciste un pago en X por $1.000 Fecha: El 1 de enero de 2026 Hora: 6:25 p.m CUS: 1")))
         #expect(m.confidence < 0.8)
     }
 
@@ -145,12 +212,12 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
     }
 
     @Test func subjectDecidesTheFormat() {
-        #expect(NequiEmailParser.parse(email("Promo", "Hiciste un pago en X por $1.000 Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("Promo", "Hiciste un pago en X por $1.000 Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m CUS: 1")) == nil)
     }
 
     @Test func textIsBounded() {
         let padding = String(repeating: "x ", count: 40_000)
-        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", padding + "Hiciste un pago en X por $1.000 Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m")) == nil)
+        #expect(NequiEmailParser.parse(email("¡Pago exitoso!", padding + "Hiciste un pago en X por $1.000 Fecha: El 22 de agosto de 2026 Hora: 6:25 p.m CUS: 1")) == nil)
     }
 }
 
@@ -164,8 +231,8 @@ private func email(_ subject: String, _ text: String, received: String = "2026-0
     }
 
     @Test func query() {
-        #expect(GmailAPI.listQuery(after: nil) == "from:nequi.com.co")
-        #expect(GmailAPI.listQuery(after: Date(timeIntervalSince1970: 1_700_000_000.9)) == "from:nequi.com.co after:1700000000")
+        #expect(GmailAPI.listQuery(after: nil) == "from:nequi.com.co smaller:500K")
+        #expect(GmailAPI.listQuery(after: Date(timeIntervalSince1970: 1_700_000_000.9)) == "from:nequi.com.co smaller:500K after:1700000000")
     }
 
     @Test func base64URL() {

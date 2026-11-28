@@ -16,7 +16,6 @@
     "currency": "COP",
     "counterparty": "TIENDA DEMO 7",
     "merchant": "TIENDA DEMO 7",
-    "breBKey": "@tiendademo7",
     "occurredAt": "2026-05-12T17:40:00-05:00",
     "method": "breb",
     "suggestedCategoryID": "default.transferencias",

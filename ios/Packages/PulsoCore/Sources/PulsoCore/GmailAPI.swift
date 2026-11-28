@@ -6,8 +6,12 @@ public enum GmailAPI {
         case invalidMessage
     }
 
+    /// Larger responses must be rejected before decoding.
+    public static let maxResponseBytes = 2 * 1024 * 1024
+
+    /// The query only narrows the search; it is not a trust check.
     public static func listQuery(after: Date?) -> String {
-        let base = "from:nequi.com.co"
+        let base = "from:nequi.com.co smaller:500K"
         guard let after else { return base }
         return base + " after:\(Int64(after.timeIntervalSince1970.rounded(.down)))"
     }
@@ -19,12 +23,16 @@ public enum GmailAPI {
         return Data(base64Encoded: base64)
     }
 
-    /// Decodes a `users.messages.get` response with `format=full`.
+    /// Decodes a `users.messages.get` response with `format=full` or `format=metadata` (empty text).
     public static func envelope(fromMessageJSON data: Data) throws -> EmailEnvelope {
-        guard let message = try? JSONDecoder().decode(Message.self, from: data),
+        guard data.count <= maxResponseBytes, let message = try? JSONDecoder().decode(Message.self, from: data),
               let milliseconds = Int64(message.internalDate) else { throw DecodingFailure.invalidMessage }
         func header(_ name: String) -> String? {
             message.payload.headers?.first { $0.name.lowercased() == name }?.value
+        }
+        // Two From or Subject headers could show one thing to the trust check and another to the user.
+        for name in ["from", "subject"] where (message.payload.headers ?? []).filter({ $0.name.lowercased() == name }).count > 1 {
+            throw DecodingFailure.invalidMessage
         }
         let text: String
         if let plain = body(of: "text/plain", in: message.payload), !EmailText.normalize(plain).isEmpty {
@@ -35,6 +43,7 @@ public enum GmailAPI {
         return EmailEnvelope(
             messageID: "gmail:" + message.id,
             from: header("from") ?? "",
+            to: header("to"),
             subject: header("subject") ?? "",
             receivedAt: Date(timeIntervalSince1970: Double(milliseconds) / 1000),
             text: text,

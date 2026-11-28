@@ -16,7 +16,6 @@
     "currency": "COP",
     "counterparty": "Carlos Ruiz",
     "merchant": "Carlos Ruiz",
-    "breBKey": "3001234567",
     "occurredAt": "2026-06-20T20:45:00-05:00",
     "method": "breb",
     "suggestedCategoryID": "default.transferencias",
