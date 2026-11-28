@@ -25,6 +25,7 @@ enum SharedStore {
     @MainActor
     static func container() throws -> ModelContainer {
         if let openContainer { return openContainer }
+        try adoptPrivateStore()
         let container = try makeContainer()
         openContainer = container
         return container
@@ -66,6 +67,33 @@ enum SharedStore {
             directories.append(support)
         }
         return directories
+    }
+
+    /// The widget must not create the store: an empty one would hide the app's data.
+    static var storeExists: Bool {
+        guard let directory = storeDirectories.first else { return false }
+        return FileManager.default.fileExists(atPath: directory.appending(path: storeName + ".store").path(percentEncoded: false))
+    }
+
+    /// Builds signed without the App Group keep the store in the app's private container. The first
+    /// time the group is available, that store is copied there. The original is left in place.
+    /// Throws rather than opening an empty store over existing data.
+    private static func adoptPrivateStore() throws {
+        let files = FileManager.default
+        let directories = storeDirectories
+        guard usesAppGroup, directories.count == 2, !storeExists else { return }
+        let source = directories[1].appending(path: storeName + ".store").path(percentEncoded: false)
+        let target = directories[0].appending(path: storeName + ".store").path(percentEncoded: false)
+        guard files.fileExists(atPath: source) else { return }
+        try files.createDirectory(at: directories[0], withIntermediateDirectories: true)
+        // The main file goes last, so an interrupted copy is started again. "-shm" is rebuilt by SQLite.
+        for suffix in ["-wal", ""] where files.fileExists(atPath: source + suffix) {
+            let partial = target + suffix + ".partial"
+            try? files.removeItem(atPath: partial)
+            try files.copyItem(atPath: source + suffix, toPath: partial)
+            try? files.removeItem(atPath: target + suffix)
+            try files.moveItem(atPath: partial, toPath: target + suffix)
+        }
     }
 
     /// Removes `<name>`, `<name>-wal` and `<name>-shm` from every store directory. Best effort.

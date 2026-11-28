@@ -66,7 +66,7 @@ struct MonthSpendProvider: TimelineProvider {
 
     static func load(now: Date) -> MonthSpendEntry {
         // A fresh container per load: the app may have replaced the store files ("Borrar todos los datos").
-        guard let container = try? SharedStore.makeContainer() else { return .unavailable(date: now) }
+        guard SharedStore.storeExists, let container = try? SharedStore.makeContainer() else { return .unavailable(date: now) }
         let context = ModelContext(container)
         let month = Month(containing: now)
         let since = month.previous.range().lowerBound
