@@ -314,44 +314,66 @@ struct HomeView: View {
     }
 }
 
-/// Phase 1 "Por revisar" queue: messages captured by the Shortcuts automation. Their text is not
-/// stored; the Phase 2 parser will turn new messages into transactions automatically.
+/// "Por revisar": imported movements waiting for the user's confirmation, and messages captured by
+/// the Shortcuts automation (their text is not stored).
 struct ReviewQueueSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(AppModel.self) private var app
+    @Environment(ToastCenter.self) private var toasts
+    @Query(filter: RecordQueries.transactionsToReview, sort: \TransactionRecord.date, order: .reverse)
+    private var transactions: [TransactionRecord]
+    @Query(sort: \CategoryRecord.sortOrder) private var categoryRecords: [CategoryRecord]
+    @State private var editedRecord: TransactionRecord?
     @Query(sort: \PendingMessage.receivedAt, order: .reverse) private var messages: [PendingMessage]
     @State private var isConfirmingDiscard = false
 
     var body: some View {
         NavigationStack {
+            let categories = CategoryLookup(categoryRecords.map(\.value))
             List {
-                Section {
-                    ForEach(messages) { message in
-                        VStack(alignment: .leading, spacing: Theme.Space.xs) {
-                            if let sender = message.sender, !sender.isEmpty {
-                                Text("Mensaje de \(sender)").font(.headline)
-                            } else {
-                                Text("Mensaje del banco").font(.headline)
-                            }
-                            Text(verbatim: SpanishDates.dateTimeCaption(message.receivedAt, now: .now))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                if !transactions.isEmpty {
+                    Section("Movimientos") {
+                        ForEach(transactions) { record in
+                            reviewRow(record, categories: categories)
                         }
-                        .accessibilityElement(children: .combine)
                     }
-                    .onDelete { offsets in
-                        for index in offsets { context.delete(messages[index]) }
-                        StoreActions.save(context, app: app)
-                    }
-                } footer: {
-                    Text("Pulso recibió estos mensajes desde Atajos. Muy pronto los convertirá en movimientos automáticamente; por ahora no guarda su texto.")
                 }
                 if !messages.isEmpty {
+                    Section {
+                        ForEach(messages) { message in
+                            VStack(alignment: .leading, spacing: Theme.Space.xs) {
+                                if let sender = message.sender, !sender.isEmpty {
+                                    Text("Mensaje de \(sender)").font(.headline)
+                                } else {
+                                    Text("Mensaje del banco").font(.headline)
+                                }
+                                Text(verbatim: SpanishDates.dateTimeCaption(message.receivedAt, now: .now))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                        .onDelete { offsets in
+                            for index in offsets { context.delete(messages[index]) }
+                            StoreActions.save(context, app: app)
+                        }
+                    } footer: {
+                        Text("Pulso recibió estos mensajes desde Atajos. Muy pronto los convertirá en movimientos automáticamente; por ahora no guarda su texto.")
+                    }
                     Section {
                         Button("Descartar todos", role: .destructive) { isConfirmingDiscard = true }
                     }
                 }
+            }
+            .overlay {
+                if transactions.isEmpty && messages.isEmpty {
+                    ContentUnavailableView("Nada por revisar", systemImage: "checkmark.circle")
+                }
+            }
+            .toastHost()
+            .sheet(item: $editedRecord) { record in
+                TransactionDetailSheet(record: record, startsEditing: true)
             }
             .navigationTitle("Por revisar")
             .navigationBarTitleDisplayMode(.inline)
@@ -369,5 +391,35 @@ struct ReviewQueueSheet: View {
                 Button("Cancelar", role: .cancel) {}
             }
         }
+    }
+
+    private func reviewRow(_ record: TransactionRecord, categories: CategoryLookup) -> some View {
+        let t = record.value
+        return VStack(alignment: .leading, spacing: Theme.Space.s) {
+            TransactionRow(t, category: categories[t.categoryID], style: .compact)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Theme.Space.s) { reviewActions(record) }
+                VStack(alignment: .leading, spacing: Theme.Space.s) { reviewActions(record) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func reviewActions(_ record: TransactionRecord) -> some View {
+        Group {
+            Button("Confirmar") { StoreActions.confirm(record, context: context, app: app, toasts: toasts) }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(Theme.onAccent)
+            Button("Editar") { editedRecord = record }
+                .buttonStyle(.bordered)
+            Button("Descartar", role: .destructive) {
+                StoreActions.delete(record, context: context, app: app, toasts: toasts)
+            }
+            .buttonStyle(.bordered)
+        }
+        .font(.subheadline.weight(.medium))
+        .lineLimit(1)
+        .fixedSize(horizontal: true, vertical: false)
+        .frame(minHeight: Theme.Size.minTarget)
     }
 }
