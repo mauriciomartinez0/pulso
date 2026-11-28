@@ -92,7 +92,7 @@ jobs:
           zip -qry Pulso.ipa Payload
           ls -la Pulso.ipa
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: Pulso-ipa
           path: ios/Pulso.ipa
