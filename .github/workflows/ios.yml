@@ -30,7 +30,7 @@ jobs:
     env:
       DERIVED_DATA: ${{ github.workspace }}/ios/build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Show toolchain
         run: |
@@ -92,7 +92,7 @@ jobs:
           zip -qry Pulso.ipa Payload
           ls -la Pulso.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Pulso-ipa
           path: ios/Pulso.ipa
