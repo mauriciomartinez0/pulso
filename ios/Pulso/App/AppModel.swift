@@ -19,6 +19,8 @@ final class AppModel {
     }
 
     var selectedTab: Tab = .home
+    /// The store the UI reads. Replaced after "Borrar todos los datos"; views are rebuilt for it.
+    var container: ModelContainer = SharedStore.container
     var isEntryPresented = false
     var isOnboardingPresented = false
     var saveFailed = false
@@ -181,15 +183,10 @@ enum StoreActions {
         }
     }
 
-    /// "Borrar todos los datos": every transaction, budget, pending message and category, then the
-    /// default categories are seeded again.
-    static func eraseAll(context: ModelContext) throws {
-        for record in try context.fetch(FetchDescriptor<TransactionRecord>()) { context.delete(record) }
-        for record in try context.fetch(FetchDescriptor<BudgetRecord>()) { context.delete(record) }
-        for record in try context.fetch(FetchDescriptor<PendingMessage>()) { context.delete(record) }
-        for record in try context.fetch(FetchDescriptor<CategoryRecord>()) { context.delete(record) }
-        try context.save()
-        try StoreSeeder.seedDefaultCategories(in: context)
+    /// "Borrar todos los datos": deletes the store files and switches the UI to a fresh store
+    /// with the default categories (see `SharedStore.eraseAllData`).
+    static func eraseAll(app: AppModel) throws {
+        app.container = try SharedStore.eraseAllData()
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

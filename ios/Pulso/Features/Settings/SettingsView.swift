@@ -7,7 +7,6 @@ import UIKit
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(ToastCenter.self) private var toasts
-    @Environment(\.modelContext) private var context
     @AppStorage(EntryPreferences.lastUsedCategoryKey) private var lastUsedCategory = ""
 
     @State private var isConfirmingErase = false
@@ -143,9 +142,8 @@ struct SettingsView: View {
         guard confirmationMatches else { return }
         confirmationText = ""
         do {
-            try StoreActions.eraseAll(context: context)
+            try StoreActions.eraseAll(app: app)
         } catch {
-            context.rollback()
             app.saveFailed = true
             return
         }

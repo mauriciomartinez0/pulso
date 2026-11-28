@@ -14,11 +14,22 @@ struct PulsoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            StoreHost()
                 .environment(app)
                 .environment(toasts)
         }
-        .modelContainer(SharedStore.container)
+    }
+}
+
+/// Injects the current store; a new container (after erasing all data) rebuilds every view so no
+/// query or context keeps pointing at the deleted store.
+struct StoreHost: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        RootView()
+            .modelContainer(app.container)
+            .id(ObjectIdentifier(app.container))
     }
 }
 

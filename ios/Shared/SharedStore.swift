@@ -17,13 +17,15 @@ enum SharedStore {
     /// True when the store lives in the App Group container (false means a private fallback).
     static let usesAppGroup: Bool = groupContainerURL != nil
 
-    static let container: ModelContainer = makeContainer()
+    /// The app process's container (app UI and App Intents). Replaced by `eraseAllData()`.
+    /// The widget opens its own container with `makeContainer()`.
+    @MainActor static private(set) var container: ModelContainer = makeContainer()
 
     /// Store file name ("Pulso.store"). The Phase 1a spike used SwiftData's "default.store";
     /// a new name avoids migrating spike data (see `removeSpikeStore`).
     private static let storeName = "Pulso"
 
-    private static func makeContainer() -> ModelContainer {
+    static func makeContainer() -> ModelContainer {
         let schema = Schema([
             TransactionRecord.self,
             CategoryRecord.self,
@@ -49,8 +51,8 @@ enum SharedStore {
         }
     }
 
-    /// Deletes the Phase 1a spike store, which held raw message text. Best effort, idempotent.
-    static func removeSpikeStore() {
+    /// Directories where a store may live: the App Group container and the private fallback.
+    private static var storeDirectories: [URL] {
         var directories: [URL] = []
         if let group = groupContainerURL {
             directories.append(group.appending(path: "Library/Application Support", directoryHint: .isDirectory))
@@ -58,12 +60,46 @@ enum SharedStore {
         if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             directories.append(support)
         }
-        for directory in directories {
-            for suffix in ["", "-shm", "-wal"] {
-                let url = directory.appending(path: "default.store" + suffix, directoryHint: .notDirectory)
-                try? FileManager.default.removeItem(at: url)
+        return directories
+    }
+
+    /// Removes `<name>`, `<name>-wal` and `<name>-shm` from every store directory. Best effort.
+    private static func removeStoreFiles(named fileName: String, extraURLs: [URL] = []) {
+        var urls = storeDirectories.map { $0.appending(path: fileName, directoryHint: .notDirectory) }
+        urls.append(contentsOf: extraURLs)
+        for url in Set(urls) {
+            for suffix in ["", "-wal", "-shm"] {
+                let file = URL(fileURLWithPath: url.path(percentEncoded: false) + suffix)
+                try? FileManager.default.removeItem(at: file)
             }
         }
+    }
+
+    /// Deletes the Phase 1a spike store, which held raw message text. Best effort, idempotent.
+    static func removeSpikeStore() {
+        removeStoreFiles(named: "default.store")
+    }
+
+    /// "Borrar todos los datos": deletes every row, then removes the store files (including the
+    /// WAL and shared-memory files, so deleted rows can't be recovered from free pages), opens a
+    /// fresh container and seeds the default categories. Callers must switch their views to the
+    /// returned container.
+    @MainActor
+    static func eraseAllData() throws -> ModelContainer {
+        let old = container
+        let context = old.mainContext
+        try context.delete(model: TransactionRecord.self)
+        try context.delete(model: BudgetRecord.self)
+        try context.delete(model: PendingMessage.self)
+        try context.delete(model: CategoryRecord.self)
+        try context.save()
+
+        removeStoreFiles(named: storeName + ".store", extraURLs: old.configurations.map(\.url))
+
+        let fresh = makeContainer()
+        container = fresh
+        try StoreSeeder.seedDefaultCategories(in: fresh.mainContext)
+        return fresh
     }
 }
 
