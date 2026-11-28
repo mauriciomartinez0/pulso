@@ -1,0 +1,25 @@
+# ADR-0010: Capture Nequi movements in-app from Gmail, with PDF statement import as backup
+
+Status: accepted (2026-11-28). Changes the plan: email ingestion moves from the backend (Phase 4, optional) into the app (Phase 2).
+
+## Context
+- The user does not want Shortcuts automations; capture must be "inside the app".
+- iOS lets no app read SMS or other apps' notifications. Nequi Conecta APIs are for merchants and give no access to a personal account. The Nequi card is not available in Apple Wallet in Colombia.
+- Nequi already emails many movements:
+  Bre-B sent / received (`notificaciones@nequi.com.co`), bill payments EPM / Claro / Tigo and "¡Pago exitoso!" PSE payments (`somos@nequi.com.co`), monthly statements on request (`somos@notificaciones.nequi.com.co`, password-protected PDF).
+  Card purchases and Nequi-to-Nequi transfers were not seen by email.
+- Apple account is free (no push, no paid capabilities); there is no always-on server yet.
+
+## Decision
+1. **Gmail connection in the app.** OAuth 2.0 for installed apps with PKCE through `ASWebAuthenticationSession`; scope `https://www.googleapis.com/auth/gmail.readonly` only. Google "iOS" OAuth client created by the user in their own Google Cloud project (no client secret on device). Redirect: the reversed client ID scheme.
+2. **Narrow reads.** Only `users.messages.list` with `q=from:nequi.com.co after:<last sync>` and `users.messages.get` of those IDs. Nothing else in the mailbox is read. Accept only senders whose domain is `nequi.com.co` or a subdomain **and** whose `Authentication-Results` header shows `dkim=pass` for that domain.
+3. **Parsing on device** in PulsoCore (`NequiEmailParser`), tested on Linux against `parser-spec/fixtures/nequi-email/*.json` (synthetic, structure copied from real emails, all values invented). The parser keeps only amount, direction, counterparty/merchant, time and method; it never keeps contract numbers, references, CUS, phone numbers, addresses or codes.
+4. **Sync timing.** On app launch/foreground, manual pull-to-refresh, and opportunistic `BGAppRefreshTask`. Not real time (that needs Gmail push → Pub/Sub → server → APNs, i.e. a server and a paid Apple account).
+5. **Tokens** (refresh + access) only in the Keychain, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, never logged, removed on "Desconectar Gmail" and on "Borrar todos los datos" (also revoke at `https://oauth2.googleapis.com/revoke`).
+6. **Dedupe** with `Dedupe.isLikelyDuplicate` plus the Gmail message ID stored as `externalID` (never imported twice).
+7. **Backup: PDF statement import** via a document picker / Share sheet; the user types the PDF password (their ID number) each time, never stored; PDFKit text extraction on device; rows matched against existing movements (dedupe) and only new ones offered for confirmation.
+
+## Consequences
+- The Google project stays in "Testing" (only the user as test user): Google expires refresh tokens after 7 days, so the user signs in again weekly (same rhythm as xtool re-signing). Publishing would require Google's restricted-scope verification.
+- Card purchases may be missing from email; the monthly PDF covers them.
+- New sensitive surface: OAuth tokens and email content in memory. Security review must cover token storage, the sender/DKIM check, and that no email body is persisted.
