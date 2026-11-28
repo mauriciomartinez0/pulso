@@ -68,19 +68,26 @@ jobs:
           test -d "$APP/PlugIns/PulsoWidget.appex" || { echo "::error::PulsoWidget.appex missing"; exit 1; }
           ls -la "$APP" "$APP/Metadata.appintents" "$APP/PlugIns"
 
-      - name: Ad-hoc sign with entitlements (inside-out)
-        # xtool reads entitlements from each executable's existing signature, so they must be embedded here.
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Ad-hoc sign with entitlements (inside-out, ldid)
+        # xtool 1.24 reads entitlements from each executable's existing signature with an ldid-style
+        # parser; it does not pick them up from Apple codesign output, so the profile would miss the
+        # App Group. ldid writes a signature it reads.
         run: |
           APP="$DERIVED_DATA/Build/Products/Release-iphoneos/Pulso.app"
+          WIDGET="$APP/PlugIns/PulsoWidget.appex"
           shopt -s nullglob
-          for fw in "$APP"/Frameworks/*.framework "$APP"/Frameworks/*.dylib "$APP"/PlugIns/*.appex/Frameworks/*; do
-            codesign -f -s - "$fw"
+          for fw in "$APP"/Frameworks/*.framework/* "$APP"/Frameworks/*.dylib; do
+            file "$fw" | grep -q Mach-O && ldid -S "$fw"
           done
-          codesign -f -s - --entitlements PulsoWidget/PulsoWidget.entitlements "$APP/PlugIns/PulsoWidget.appex"
-          codesign -f -s - --entitlements Pulso/Pulso.entitlements "$APP"
-          for bin in "$APP/PlugIns/PulsoWidget.appex" "$APP"; do
+          ldid -SPulsoWidget/PulsoWidget.entitlements "$WIDGET/PulsoWidget"
+          ldid -SPulso/Pulso.entitlements "$APP/Pulso"
+          for bin in "$WIDGET/PulsoWidget" "$APP/Pulso"; do
             echo "== $bin"
-            codesign -d --entitlements - "$bin"
+            ldid -e "$bin" | tee /tmp/ents.plist
+            grep -q "group.com.mauromm.pulso" /tmp/ents.plist || { echo "::error::App Group missing in $bin"; exit 1; }
           done
 
       - name: Package Pulso.ipa
