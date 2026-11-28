@@ -35,6 +35,9 @@ Swift 6 language mode; every public type is a `Sendable` value type. Nothing her
 | `Analytics.budgetTotal`, `crossesBudget`, `monthsWithData` | Total row, over-budget heads-up on save, month filter options. |
 | `CategoryStyleOptions`, `CategoryOrdering`, `CategoryNameValidation` | Editor swatches/symbols with VoiceOver names, chip order (last used → 90-day frequency → user order), name rules. |
 | `TransactionFilter`, `TransactionSearch`, `MerchantSuggestions` | Movimientos filters, accent-insensitive search, merchant suggestion chips. |
+| `EmailEnvelope`, `ParsedMovement`, `PaymentMethod` | Input and output of the email parser (ADR-0010). |
+| `NequiEmailParser` | Trusted-sender check (domain + Gmail's DKIM verdict) and parsing of Nequi movement emails. |
+| `EmailText`, `GmailAPI` | HTML to text, and pure Gmail API helpers (query, base64url, message JSON). |
 
 ## Conventions
 
