@@ -17,7 +17,11 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Pulso
+      - path: Pulso
+        excludes:
+          - PrivacyInfo.xcprivacy
+      - path: Pulso/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - Shared
     dependencies:
       - package: PulsoCore
