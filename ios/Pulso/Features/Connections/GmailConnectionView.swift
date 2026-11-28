@@ -63,6 +63,20 @@ struct GmailConnectionView: View {
                         }
                     }
                     .disabled(gmail.isSyncing)
+                    if gmail.unreadableCount > 0 {
+                        Label {
+                            VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+                                Text("\(gmail.unreadableCount) correos de Nequi no se pudieron leer")
+                                Text("Revisa esos movimientos en Nequi y regístralos a mano si hace falta.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(Theme.warning)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
                 } footer: {
                     Text("Pulso también sincroniza al abrir la app y, cuando iOS lo permite, en segundo plano.")
                 }
@@ -70,8 +84,9 @@ struct GmailConnectionView: View {
             }
 
             Section("Qué lee y qué guarda") {
-                explanation("envelope.open", "Solo lee los correos de nequi.com.co. Nada más de tu buzón.")
-                explanation("tray.and.arrow.down", "Solo guarda el monto, la fecha y el comercio o la persona. El texto del correo no se guarda.")
+                explanation("lock.open", "El permiso de Google es de solo lectura, pero técnicamente cubre todo tu buzón.")
+                explanation("envelope.open", "Pulso solo busca correos de Nequi y revisa sus encabezados. Lee completos únicamente los de movimientos verificados de Nequi.")
+                explanation("tray.and.arrow.down", "Guarda el monto, la fecha, el comercio o la persona, tu dirección de Gmail y el identificador de cada correo. El texto del correo no se guarda.")
                 explanation("iphone", "Todo pasa en tu iPhone, directo con Google. No se envía nada a nadie más.")
                 explanation("hand.raised", "Puedes desconectar cuando quieras.")
             }
@@ -142,12 +157,11 @@ struct GmailConnectionView: View {
     private func disconnect() async {
         isDisconnecting = true
         defer { isDisconnecting = false }
-        do {
-            try await gmail.disconnect()
+        if let problem = await gmail.disconnect() {
+            errorMessage = problem.message
+            isShowingError = true
+        } else {
             toasts.show(String(localized: "Gmail desconectado"))
-        } catch {
-            errorMessage = (error as? GmailError)?.message
-            isShowingError = errorMessage != nil
         }
     }
 }
@@ -162,9 +176,9 @@ enum GmailToasts {
     static func syncAutomatically(gmail: GmailController, app: AppModel, toasts: ToastCenter) async {
         let outcome = await gmail.syncAutomatically()
         switch outcome {
-        case .imported(let count) where count > 0:
-            showImported(count, app: app, toasts: toasts)
-        case .imported, .failed, .skipped:
+        case .finished(let result) where result != SyncResult():
+            showResult(result, app: app, toasts: toasts)
+        case .finished, .failed, .skipped:
             break
         }
         if case .expired = gmail.status, !didWarnExpired, !app.isOnboardingPresented {
@@ -176,10 +190,8 @@ enum GmailToasts {
     /// "Sincronizar ahora" and pull-to-refresh: always reports the result.
     static func syncNow(gmail: GmailController, app: AppModel, toasts: ToastCenter) async {
         switch await gmail.sync() {
-        case .imported(0):
-            toasts.show(String(localized: "No hay movimientos nuevos de Nequi"))
-        case .imported(let count):
-            showImported(count, app: app, toasts: toasts)
+        case .finished(let result):
+            showResult(result, app: app, toasts: toasts)
         case .failed(.sessionExpired):
             showExpired(gmail: gmail, app: app, toasts: toasts)
         case .failed(let error):
@@ -204,9 +216,21 @@ enum GmailToasts {
         return nil
     }
 
-    private static func showImported(_ count: Int, app: AppModel, toasts: ToastCenter) {
-        app.play(.success)
-        toasts.show(String(localized: "\(count) movimientos de Nequi importados"))
+    private static func showResult(_ result: SyncResult, app: AppModel, toasts: ToastCenter) {
+        var parts: [String] = []
+        if result.imported > 0 {
+            app.play(.success)
+            parts.append(String(localized: "\(result.imported) movimientos de Nequi importados"))
+        } else if result.unreadable == 0 {
+            parts.append(String(localized: "No hay movimientos nuevos de Nequi"))
+        }
+        if result.unreadable > 0 {
+            parts.append(String(localized: "\(result.unreadable) correos de Nequi no se pudieron leer"))
+        }
+        toasts.show(
+            parts.joined(separator: " · "),
+            systemImage: result.unreadable > 0 ? "exclamationmark.triangle.fill" : nil
+        )
     }
 
     private static func showExpired(gmail: GmailController, app: AppModel, toasts: ToastCenter) {

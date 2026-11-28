@@ -67,6 +67,29 @@
         }
       }
     },
+    "%lld correos de Nequi no se pudieron leer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld correo de Nequi no se pudo leer"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld correos de Nequi no se pudieron leer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld movimientos de Nequi importados": {
       "extractionState": "manual",
       "localizations": {
@@ -97,6 +120,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld por ciento"
+          }
+        }
+      }
+    },
+    "Abre Pulso para ver tus datos": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Pulso para ver tus datos"
           }
         }
       }
@@ -761,6 +795,39 @@
         }
       }
     },
+    "El permiso de Gmail no se pudo borrar del llavero de este iPhone. Pulso lo intentará al abrirse de nuevo. Quita también el acceso en myaccount.google.com/permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El permiso de Gmail no se pudo borrar del llavero de este iPhone. Pulso lo intentará al abrirse de nuevo. Quita también el acceso en myaccount.google.com/permissions."
+          }
+        }
+      }
+    },
+    "El permiso de Google cubre técnicamente todo tu buzón, pero Pulso solo busca correos de Nequi, revisa sus encabezados y lee completos únicamente los de movimientos verificados. Solo guarda el monto, la fecha, el comercio o la persona, tu dirección de Gmail y el identificador de cada correo. El texto de los correos no se guarda ni se envía a nadie.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El permiso de Google cubre técnicamente todo tu buzón, pero Pulso solo busca correos de Nequi, revisa sus encabezados y lee completos únicamente los de movimientos verificados. Solo guarda el monto, la fecha, el comercio o la persona, tu dirección de Gmail y el identificador de cada correo. El texto de los correos no se guarda ni se envía a nadie."
+          }
+        }
+      }
+    },
+    "El permiso de Google es de solo lectura, pero técnicamente cubre todo tu buzón.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El permiso de Google es de solo lectura, pero técnicamente cubre todo tu buzón."
+          }
+        }
+      }
+    },
     "Elegir": {
       "extractionState": "manual",
       "localizations": {
@@ -1113,6 +1180,17 @@
         }
       }
     },
+    "Gmail se desconectó de este iPhone, pero Google no confirmó. Quita el acceso en myaccount.google.com/permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gmail se desconectó de este iPhone, pero Google no confirmó. Quita el acceso en myaccount.google.com/permissions."
+          }
+        }
+      }
+    },
     "Gmail, solo si lo conectas": {
       "extractionState": "manual",
       "localizations": {
@@ -1142,6 +1220,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google recibió demasiadas solicitudes. Intenta en unos minutos."
+          }
+        }
+      }
+    },
+    "Guarda el monto, la fecha, el comercio o la persona, tu dirección de Gmail y el identificador de cada correo. El texto del correo no se guarda.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda el monto, la fecha, el comercio o la persona, tu dirección de Gmail y el identificador de cada correo. El texto del correo no se guarda."
           }
         }
       }
@@ -1542,6 +1631,17 @@
         }
       }
     },
+    "Movimiento confirmado": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movimiento confirmado"
+          }
+        }
+      }
+    },
     "Movimiento eliminado": {
       "extractionState": "manual",
       "localizations": {
@@ -1582,6 +1682,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nada por aquí"
+          }
+        }
+      }
+    },
+    "Nada por revisar": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada por revisar"
           }
         }
       }
@@ -2004,6 +2115,17 @@
         }
       }
     },
+    "Pulso solo busca correos de Nequi y revisa sus encabezados. Lee completos únicamente los de movimientos verificados de Nequi.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulso solo busca correos de Nequi y revisa sus encabezados. Lee completos únicamente los de movimientos verificados de Nequi."
+          }
+        }
+      }
+    },
     "Pulso también sincroniza al abrir la app y, cuando iOS lo permite, en segundo plano.": {
       "extractionState": "manual",
       "localizations": {
@@ -2136,6 +2258,17 @@
         }
       }
     },
+    "Revisa esos movimientos en Nequi y regístralos a mano si hace falta.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa esos movimientos en Nequi y regístralos a mano si hace falta."
+          }
+        }
+      }
+    },
     "Se borraron todos los datos": {
       "extractionState": "manual",
       "localizations": {
@@ -2147,13 +2280,13 @@
         }
       }
     },
-    "Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone. Esta acción no se puede deshacer.": {
+    "Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone, y se desconectará Gmail. Esta acción no se puede deshacer.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone. Esta acción no se puede deshacer."
+            "value": "Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone, y se desconectará Gmail. Esta acción no se puede deshacer."
           }
         }
       }
@@ -2297,28 +2430,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sobraron %@."
-          }
-        }
-      }
-    },
-    "Solo guarda el monto, la fecha y el comercio o la persona. El texto del correo no se guarda.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo guarda el monto, la fecha y el comercio o la persona. El texto del correo no se guarda."
-          }
-        }
-      }
-    },
-    "Solo lee los correos de nequi.com.co. Nada más de tu buzón.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo lee los correos de nequi.com.co. Nada más de tu buzón."
           }
         }
       }
@@ -2484,17 +2595,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total del mes"
-          }
-        }
-      }
-    },
-    "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie."
           }
         }
       }

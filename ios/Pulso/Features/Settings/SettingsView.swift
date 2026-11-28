@@ -140,7 +140,7 @@ struct SettingsView: View {
                 }
                 Button("Cancelar", role: .cancel) {}
             } message: {
-                Text("Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone. Esta acción no se puede deshacer.")
+                Text("Se eliminarán todos tus movimientos, presupuestos y categorías personalizadas de este iPhone, y se desconectará Gmail. Esta acción no se puede deshacer.")
             }
             .alert("Confirma que quieres borrar todo", isPresented: $isTypingConfirmation) {
                 TextField("BORRAR", text: $confirmationText)
@@ -171,17 +171,27 @@ struct SettingsView: View {
     }
 
     private func eraseAll() async {
-        do {
-            try await StoreActions.eraseAll(app: app)
-        } catch {
+        let (storeErased, tokens) = await StoreActions.eraseAll(app: app)
+        let revocation = Task { await gmail.revoke(tokens) }
+        guard storeErased else {
             app.saveFailed = true
+            if !tokens.isDeleted { app.notice = GmailError.tokenNotDeleted.message }
             return
         }
         lastUsedCategory = ""
         app.transactionsFilter = TransactionFilter.default(currentMonth: Month(containing: .now))
         app.selectedTab = .home
         app.play(.success)
+        if !tokens.isDeleted {
+            // Separate from the erase result: the data is gone, the Gmail permission may not be. The
+            // views were rebuilt for the new store, so the alert belongs to the app, not this screen.
+            app.notice = GmailError.tokenNotDeleted.message
+            return
+        }
         toasts.show(String(localized: "Se borraron todos los datos"))
+        if await !revocation.value {
+            app.notice = GmailError.notRevoked.message
+        }
     }
 }
 
@@ -200,7 +210,7 @@ struct PrivacyView: View {
                 )
                 block(
                     "Gmail, solo si lo conectas",
-                    "Tu iPhone lee directamente de Google solo los correos de nequi.com.co y guarda el monto, la fecha y el comercio o la persona. El texto de los correos no se guarda ni se envía a nadie."
+                    "El permiso de Google cubre técnicamente todo tu buzón, pero Pulso solo busca correos de Nequi, revisa sus encabezados y lee completos únicamente los de movimientos verificados. Solo guarda el monto, la fecha, el comercio o la persona, tu dirección de Gmail y el identificador de cada correo. El texto de los correos no se guarda ni se envía a nadie."
                 )
                 block("Tú decides", "Puedes borrar todos tus datos cuando quieras desde Ajustes.")
             }

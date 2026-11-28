@@ -19,16 +19,24 @@ final class AppModel {
     }
 
     var selectedTab: Tab = .home
-    /// The store the UI reads. Replaced after "Borrar todos los datos"; views are rebuilt for it.
-    var container: ModelContainer = SharedStore.container
+    /// The store the UI reads; `nil` when it can't be opened. Replaced after "Borrar todos los
+    /// datos"; views are rebuilt for it.
+    var container: ModelContainer? = try? SharedStore.container()
     var isEntryPresented = false
     var isOnboardingPresented = false
     /// Ajustes → Conexiones → Gmail, when opened from elsewhere (onboarding).
     var isGmailScreenPresented = false
     var saveFailed = false
+    /// A message that must not be missed, shown as an app-level alert.
+    var notice: String?
     var haptic: HapticEvent?
     /// Movimientos filter; lives here so Inicio can open Movimientos pre-filtered.
     var transactionsFilter = TransactionFilter.default(currentMonth: Month(containing: .now))
+
+    func reopenStore() {
+        container = try? SharedStore.container()
+        if let container { try? StoreSeeder.seedDefaultCategories(in: container.mainContext) }
+    }
 
     func play(_ feedback: SensoryFeedback) {
         haptic = HapticEvent(feedback: feedback)
@@ -192,12 +200,36 @@ enum StoreActions {
     }
 
     /// "Borrar todos los datos": deletes the store files and switches the UI to a fresh store
-    /// with the default categories (see `SharedStore.eraseAllData`). Gmail is disconnected first, so
-    /// no sync can write into the new store.
-    static func eraseAll(app: AppModel) async throws {
-        try await GmailController.shared.disconnect()
-        app.container = try SharedStore.eraseAllData()
+    /// with the default categories (see `SharedStore.eraseAllData`). Gmail syncs are stopped first so
+    /// none can write into the new store; then the Gmail tokens are removed whether or not the store
+    /// could be erased. The caller revokes the returned tokens.
+    static func eraseAll(app: AppModel) async -> (storeErased: Bool, tokens: GmailController.RemovedTokens) {
+        let gmail = GmailController.shared
+        gmail.invalidate()
+        let storeErased: Bool
+        do {
+            app.container = try SharedStore.eraseAllData()
+            storeErased = true
+        } catch {
+            app.container = try? SharedStore.container()
+            storeErased = false
+        }
         WidgetCenter.shared.reloadAllTimelines()
+        return (storeErased, await gmail.removeTokens())
+    }
+
+    /// Marks a movement from "Por revisar" as correct.
+    static func confirm(_ record: TransactionRecord, context: ModelContext, app: AppModel, toasts: ToastCenter) {
+        let previous = record.statusRaw
+        record.statusRaw = TransactionStatus.confirmed.rawValue
+        record.updatedAt = .now
+        guard save(context, app: app) else { return }
+        app.play(.success)
+        toasts.show(String(localized: "Movimiento confirmado")) {
+            record.statusRaw = previous
+            record.updatedAt = .now
+            if save(context, app: app) { app.play(.impact(weight: .light)) }
+        }
     }
 }
 
