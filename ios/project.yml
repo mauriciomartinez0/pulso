@@ -37,6 +37,11 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.mauromm.pulso
             CFBundleURLSchemes: [pulso]
+          - CFBundleURLName: com.mauromm.pulso.google-oauth
+            CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
+        GoogleClientID: $(GOOGLE_IOS_CLIENT_ID)
+        BGTaskSchedulerPermittedIdentifiers: [com.mauromm.pulso.gmail-refresh]
+        UIBackgroundModes: [fetch]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:

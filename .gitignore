@@ -11,3 +11,6 @@ target/
 
 # XcodeGen output
 ios/Generated/
+
+# Google OAuth client ID (written by CI)
+ios/Config/Google.xcconfig
